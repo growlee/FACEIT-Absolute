@@ -1,135 +1,34 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="FACEIT Absolute — кастомизация профиля / profile customization" width="100%" />
+  <img src="assets/banner.jpg" alt="FACEIT Absolute — FACEIT profile customization and CS2 stats extension" width="100%" />
 </p>
 
 ## FACEIT Absolute 3.2.0
 
-**Поддержка нового интерфейса FACEIT · Мелкие улучшения**
+**New FACEIT interface support · Minor improvements**
 
-Расширение адаптировано под новый интерфейс FACEIT; различные мелкие улучшения. Подробности, установка и границы проверки — на [странице релиза 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0).
+The extension is adapted to the new FACEIT interface, with various minor improvements. Read the [3.2.0 release notes](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0) for changes, installation, and validation limits.
 
 **[Chrome ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-chrome-github.zip) · [Firefox ZIP — unsigned](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-firefox-github.zip) · [Edge ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-edge-github.zip) · [Opera ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-opera-github.zip) · [SHA-256](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/SHA256SUMS.txt)**
 
-Версия 3.2.0 доступна на GitHub; версии в магазинах могут отличаться. Для Chrome, Edge и Opera нужен Chromium 127 или новее. Firefox ZIP не подписан и предназначен для временного тестирования; постоянная установка доступна через Firefox Add-ons.
+Version 3.2.0 is available on GitHub; store versions may differ. Chrome, Edge and Opera require Chromium 127 or newer. The Firefox ZIP is unsigned and intended for temporary testing; use Firefox Add-ons for permanent installation.
 
 ---
 
 <p align="center">
-  <a href="#русский">Русский</a> · <a href="#english">English</a>
+  <strong>English</strong> · <a href="README.ru.md">Русский</a>
 </p>
 
-## Русский
-
-### FACEIT Absolute — свой фон и оформление профиля
-
-Хочешь поставить фон на Фейсит и настроить профиль под себя? **FACEIT Absolute** — независимое расширение для браузера: свой фон, библиотека готовых изображений, прозрачность панелей, обводки и дополнительные данные FACEIT CS2.
-
-**[Установить в Chrome](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)** · **[Установить в Firefox](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)** · **[Скачать ZIP для своего браузера](https://github.com/growlee/FACEIT-Absolute/releases/latest)**
-
-[Все способы установки](#установка) · [Библиотека фонов](https://faceit.eelworg.ru/profile-library/) · [Сайт проекта](https://faceit.eelworg.ru/)
-
-![Профиль FACEIT со своим красным фоном, прозрачными панелями и цветными обводками](assets/profile-red.webp)
-
-### Настрой FACEIT под себя
-
-| Возможность            | Что можно сделать                                                  |
-| ---------------------- | ------------------------------------------------------------------ |
-| Свой фон профиля       | Загрузить изображение и настроить оформление вокруг него.          |
-| Библиотека фонов       | Найти готовый фон, посмотреть превью и применить через расширение. |
-| Прозрачность и обводки | Настроить панели, цвет и толщину обводки под выбранный фон.        |
-| Нужные блоки           | Скрыть лишние разделы профиля.                                     |
-| Статистика FACEIT CS2  | Посмотреть дополнительные данные игроков, матчей и совместных игр. |
-
-### Библиотека профилей
-
-Открой [библиотеку](https://faceit.eelworg.ru/profile-library/), посмотри превью и выбери готовый фон для своего профиля.
-
-![Выбор и просмотр оформления в библиотеке профилей FACEIT Absolute](assets/profile-library.gif)
-
-### Ещё один пример оформления
-
-![Анимированный пример оформления профиля FACEIT Absolute](assets/profile-customization.gif)
-
-Изображения и анимации показывают реальные примеры оформления профиля. Набор доступных функций зависит от версии расширения; отдельные возможности требуют подключения FACEIT или Absolute Premium. Условия показаны внутри расширения.
-
-### Установка
-
-| Браузер        | Рекомендуемый способ                                                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Google Chrome  | [Chrome Web Store](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)                                                                                                       |
-| Firefox        | [Firefox Add-ons](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)                                                                                                        |
-| Microsoft Edge | Установка из Chrome Web Store или ZIP для Edge из [релиза 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0).                                      |
-| Opera          | Установка из Chrome Web Store, если поддерживается вашей версией, или ZIP для Opera из [релиза 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0). |
-
-Установка выполняется на компьютере. Версии в магазинах и на GitHub могут отличаться.
-
-### Ручная установка в Chrome, Edge или Opera
-
-1. Открой [релиз 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0) и скачай ZIP для Chrome, Edge или Opera.
-2. Распакуй архив в отдельную папку.
-3. Открой страницу расширений: `chrome://extensions`, `edge://extensions` или `opera://extensions`.
-4. Включи режим разработчика и выбери «Загрузить распакованное расширение» / «Load unpacked».
-5. Укажи папку, в которой находится `manifest.json`.
-
-Для Firefox используй магазин дополнений. ZIP Firefox в GitHub-релизах не подписан Mozilla и не предназначен для постоянной установки в обычный Firefox; он доступен для временного тестирования.
-
-### Как поставить фон на Фейсит
-
-1. Установи FACEIT Absolute и открой свой профиль на FACEIT.
-2. Открой расширение и подключи свой аккаунт FACEIT для функций оформления.
-3. Выбери фон в [библиотеке](https://faceit.eelworg.ru/profile-library/) или загрузи своё изображение через настройки оформления профиля.
-4. Настрой прозрачность, обводки и нужные блоки, затем сохрани изменения.
-
-![Как поставить свой фон на Фейсит через FACEIT Absolute](assets/how-to-background.gif)
-
-При замене фона из библиотеки проверь превью: применение заменяет текущий фон и его настройки после подтверждения. Фон не меняет статистику игрока или результаты матчей.
-
-### Вопросы
-
-**Увидят ли мой фон другие игроки?**
-
-Расширение оформляет страницу FACEIT в браузере. Для отображения оформления нужен FACEIT Absolute; обычная страница без расширения не получает эти изменения автоматически.
-
-**Это официальное расширение FACEIT?**
-
-Нет. FACEIT Absolute — независимый проект, не связанный с FACEIT. FACEIT и другие названия принадлежат их владельцам.
-
-**Как обновить ручную установку?**
-
-Скачай ZIP для того же браузера, распакуй в прежнюю папку расширения и нажми «Обновить» на странице расширений. Не удаляй расширение перед обновлением, если хочешь сохранить его локальные настройки.
-
-**Где исходный код?**
-
-Этот публичный репозиторий содержит документацию и готовые релизы. Исходный код и серверная часть хранятся отдельно в приватном репозитории.
-
-### Поддержка и приватность
-
-Автоматические отчёты об ошибках включены по умолчанию, если настройка ещё не задана; ранее выбранное отключение сохраняется. Отключить их можно в разделе «Информация». Отчёты содержат ограниченные диагностические данные и идентификатор установки; подробности — в [политике приватности](https://faceit.eelworg.ru/privacy).
-
-- [Поддержка в Telegram](https://t.me/faceitabsolutesupport_bot)
-- [Сообщить об ошибке или предложить улучшение](https://github.com/growlee/FACEIT-Absolute/issues)
-- [Действующая политика приватности](https://faceit.eelworg.ru/privacy)
-- [Все релизы и контрольные суммы](https://github.com/growlee/FACEIT-Absolute/releases)
-
-Не публикуй в Issues пароли, токены, cookies и другие личные данные. Для приватного обращения используй поддержку.
-
----
-
-## English
-
-### FACEIT Absolute — custom FACEIT profile backgrounds
-
-The extension is adapted to the new FACEIT interface, with various minor improvements. Read the [3.2.0 release notes](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0) for changes, installation, and validation limits.
+# FACEIT Absolute — custom FACEIT profile backgrounds
 
 Want to change your FACEIT profile background and make the page your own? **FACEIT Absolute** is an independent browser extension with custom backgrounds, a background library, panel transparency, outlines, and additional FACEIT CS2 data.
 
 **[Install in Chrome](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)** · **[Install in Firefox](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)** · **[Download a ZIP for your browser](https://github.com/growlee/FACEIT-Absolute/releases/latest)**
 
-[All installation methods](#installation) · [Background library](https://faceit.eelworg.ru/profile-library/) · [Project website](https://faceit.eelworg.ru/)
+[All installation methods](#installation) · [Background library](https://faceit.eelworg.ru/profile-library/) · [Project website](https://faceit.eelworg.ru/en/)
 
 ![A FACEIT profile with a custom red background, transparent panels, and colored outlines](assets/profile-red.webp)
 
-### Make FACEIT your own
+## Make FACEIT your own
 
 | Feature                   | What you can do                                                               |
 | ------------------------- | ----------------------------------------------------------------------------- |
@@ -139,19 +38,19 @@ Want to change your FACEIT profile background and make the page your own? **FACE
 | Profile sections          | Hide sections you do not need.                                                |
 | FACEIT CS2 statistics     | View additional player, match, and shared-match information.                  |
 
-### Profile library
+## Profile library
 
 Open the [library](https://faceit.eelworg.ru/profile-library/), preview the styles, and choose a ready-made background for your profile.
 
 ![Browsing and previewing styles in the FACEIT Absolute profile library](assets/profile-library.gif)
 
-### Another profile style
+## Another profile style
 
 ![An animated FACEIT Absolute profile customization example](assets/profile-customization.gif)
 
 The images and animations show real profile customization examples. Available features depend on the extension version; some require a connected FACEIT account or Absolute Premium. Requirements are shown inside the extension.
 
-### Installation
+## Installation
 
 | Browser        | Recommended method                                                                                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -172,7 +71,7 @@ Install on a desktop computer. Browser-store versions may differ from GitHub rel
 
 For Firefox, use Firefox Add-ons. The Firefox ZIP in GitHub releases is unsigned and cannot be permanently installed in standard Firefox; it is provided for temporary testing.
 
-### How to change your FACEIT background
+## How to change your FACEIT background
 
 1. Install FACEIT Absolute and open your own FACEIT profile.
 2. Open the extension and connect your FACEIT account to use profile customization.
@@ -183,7 +82,7 @@ For Firefox, use Firefox Add-ons. The Firefox ZIP in GitHub releases is unsigned
 
 Check the preview when choosing a library background: applying it replaces your current background and its settings after confirmation. Background customization does not change player statistics or match results.
 
-### Questions
+## Questions
 
 **Can other players see my background?**
 
@@ -201,7 +100,7 @@ Download the ZIP for the same browser, extract it into your existing extension f
 
 This public repository contains documentation and release packages. Source code and server components are kept in a separate private repository.
 
-### Support and privacy
+## Support and privacy
 
 Automatic error reports are enabled by default when no preference is set; an existing opt-out is preserved. You can disable them in Information. Reports contain limited diagnostic data and an installation identifier; see the [privacy policy](https://faceit.eelworg.ru/privacy).
 
