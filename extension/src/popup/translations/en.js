@@ -564,4 +564,6 @@
     'The extension is **adapted to the new FACEIT interface**.',
   'Улучшена **производительность**.': 'Improved **performance**.',
   'Различные **мелкие улучшения**.': 'Various **minor improvements**.',
+  '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+    '**Fixed**: after a FACEIT site update, a black screen was shown instead of the profile background.',
 });

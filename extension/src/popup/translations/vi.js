@@ -562,4 +562,6 @@
     'Tiện ích đã được **điều chỉnh cho giao diện mới** của FACEIT.',
   'Улучшена **производительность**.': 'Cải thiện **hiệu năng**.',
   'Различные **мелкие улучшения**.': 'Nhiều **cải tiến nhỏ**.',
+  '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+    '**Đã sửa**: sau một bản cập nhật của trang FACEIT, màn hình đen hiển thị thay cho hình nền hồ sơ.',
 });

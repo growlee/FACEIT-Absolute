@@ -1361,7 +1361,10 @@ div[class*='styles__Holder-sc-3a6c9dc6']:has([class*='RosterPlayerStatsV2__Conta
 
 /* The 2026-12 sidebar is a wide card with the account row at its foot: the block runs as
    one line under that row (ELO, bar, "+N"), the TOP line wrapping below it. */
-:is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+:is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   .fes-level-progress {
@@ -1377,7 +1380,10 @@ div[class*='styles__Holder-sc-3a6c9dc6']:has([class*='RosterPlayerStatsV2__Conta
   line-height: 14px;
 }
 
-:is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+:is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   .fes-level-progress__bar {
@@ -1386,7 +1392,10 @@ div[class*='styles__Holder-sc-3a6c9dc6']:has([class*='RosterPlayerStatsV2__Conta
   flex: 1 1 0;
 }
 
-:is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+:is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   .fes-level-progress__top {
@@ -3101,7 +3110,8 @@ html.fes-profile-background-enabled.profile-background-fullscreen [class*='Body-
    CanvasHolder's place). FACEIT paints Frame and Shell opaque on some routes (the profile:
    rgb(6, 6, 6)), which hid the fixed fullscreen backdrop on <body>.
    On 2026-12-11 FACEIT renamed them to CSS modules ([data-navigation-2026-root] =
-   *_frame > *_shell): both names are matched. */
+   *_frame > *_shell): both names are matched. By 2026-12-14 the frame's attribute became
+   [data-navigation-shell-root]; every rule accepts both attributes. */
 html:is(
     .fes-profile-background-enabled,
     .fes-matchmaking-background-enabled
@@ -3109,7 +3119,11 @@ html:is(
   :is(
     [class*='styles__Frame-sc-']:has(> [class*='styles__Shell-sc-']),
     [data-navigation-2026-root],
-    :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell']),
+    [data-navigation-shell-root],
+    :is(
+      [class*='styles__Shell-sc-'],
+      :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+    ),
     main:has(> #canvas-wrapper)
   ) {
   --fes-profile-material-surface: none;
@@ -3122,7 +3136,10 @@ html:is(
     .fes-profile-background-enabled,
     .fes-matchmaking-background-enabled
   ).profile-background-fullscreen
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside {
   --fes-profile-material-surface: panel;
@@ -3136,7 +3153,10 @@ html:is(
     .fes-profile-background-enabled,
     .fes-matchmaking-background-enabled
   ).profile-background-fullscreen
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   > [class*='_footer'],
@@ -3144,7 +3164,10 @@ html:is(
     .fes-profile-background-enabled,
     .fes-matchmaking-background-enabled
   ).profile-background-fullscreen
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   > [class*='_header']
@@ -3157,7 +3180,10 @@ html:is(
     .fes-profile-background-enabled,
     .fes-matchmaking-background-enabled
   ).profile-background-fullscreen
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   > :is([class*='_content'], [class*='_footer'])
@@ -5298,14 +5324,20 @@ html.fes-navigation-accents-enabled:not(
    Its glyph icons and the line above its footer follow the same accent rules; the item labels
    keep FACEIT's colour, which stays readable on every accent. */
 html.fes-profile-text-color-enabled:not(.fes-profile-text-color-scoped)
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside {
   --fes-navigation-accent: rgb(var(--fes-profile-text-color-rgb, 255, 255, 255));
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   svg:not(
@@ -5324,7 +5356,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   > [class*='_footer'] {
@@ -5336,7 +5371,10 @@ html.fes-navigation-accents-enabled
    divider and rings, FACEIT Points, the presence dot, the verification and Premium badges and
    the game button. The orange Beta label beside a Play mode is dropped. */
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_playItem']
@@ -5346,7 +5384,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [aria-current='page']::before {
@@ -5354,7 +5395,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   > [class*='_content']
@@ -5363,7 +5407,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_listing']
@@ -5373,7 +5420,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   :is(
@@ -5391,7 +5441,10 @@ html.fes-navigation-accents-enabled
 /* FACEIT tints the expanded Premium button (hover, focus, and always on /home) with its lime
    premium colour; the tint follows the outline colour like the label and star. */
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_upgradeAction']:is(:hover, :focus-visible, [class*='_upgradeActionExpanded']) {
@@ -5399,7 +5452,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_presenceIndicator'] {
@@ -5408,7 +5464,10 @@ html.fes-navigation-accents-enabled
 
 /* The game button's badge is the same circle-and-mark SVG as the profile game badges. */
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_gameBadges']:has(> img[src]) {
@@ -5417,7 +5476,10 @@ html.fes-navigation-accents-enabled
 }
 
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_gameBadges']
@@ -5510,7 +5572,10 @@ html.fes-navigation-accents-enabled
    (profile-background.js): the brightest channel scales the accent, so any logo colour turns
    into accent shades. */
 html.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_listing']:has(a[href*='/club/'])
@@ -5889,7 +5954,10 @@ html.fes-profile-background-enabled.profile-background-desaturate [class*='MainN
    leaves (club and game images, the Beta badge and result dots, the presence dot, the
    skill badge) rather than on the card. */
 html.fes-profile-background-enabled.profile-background-desaturate
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   :is(img, [class*='_trailing'], [class*='_scaledDot'], [class*='_skill']) {
@@ -8550,7 +8618,10 @@ html.fes-profile-outline-glow.fes-profile-background-enabled
     [class*='PlacementDot__StaticRing-sc-b5f6ec5']
   ),
 html.fes-profile-outline-glow.fes-navigation-accents-enabled
-  :is([class*='styles__Shell-sc-'], [data-navigation-2026-root] > [class*='_shell'])
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
   > *
   > aside
   [class*='_listing']

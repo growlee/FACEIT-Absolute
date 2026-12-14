@@ -567,4 +567,6 @@
     'Uzantı FACEIT’in **yeni arayüzüne uyarlandı**.',
   'Улучшена **производительность**.': '**Performans** iyileştirildi.',
   'Различные **мелкие улучшения**.': 'Çeşitli **küçük iyileştirmeler**.',
+  '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+    '**Düzeltildi**: FACEIT sitesindeki bir güncellemeden sonra profil arka planı yerine siyah ekran görünüyordu.',
 });

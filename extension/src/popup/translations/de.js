@@ -576,4 +576,6 @@
     'Die Erweiterung wurde **an die neue FACEIT-Oberfläche angepasst**.',
   'Улучшена **производительность**.': 'Verbesserte **Leistung**.',
   'Различные **мелкие улучшения**.': 'Verschiedene **kleinere Verbesserungen**.',
+  '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+    '**Behoben**: Nach einem Update der FACEIT-Website wurde statt des Profilhintergrunds ein schwarzer Bildschirm angezeigt.',
 });

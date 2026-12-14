@@ -472,5 +472,7 @@
       'Kengaytma FACEIT’ning **yangi interfeysiga moslashtirildi**.',
     'Улучшена **производительность**.': '**Unumdorlik** yaxshilandi.',
     'Различные **мелкие улучшения**.': 'Turli **kichik yaxshilanishlar**.',
+    '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+      '**Tuzatildi**: FACEIT sayti yangilangandan soʻng profil foni oʻrniga qora ekran koʻrsatilardi.',
   }),
 });

@@ -570,4 +570,6 @@
     'Rozszerzenie zostało **dostosowane do nowego interfejsu** FACEIT.',
   'Улучшена **производительность**.': 'Lepsza **wydajność**.',
   'Различные **мелкие улучшения**.': 'Różne **drobne ulepszenia**.',
+  '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
+    '**Naprawiono**: po aktualizacji strony FACEIT zamiast tła profilu wyświetlał się czarny ekran.',
 });

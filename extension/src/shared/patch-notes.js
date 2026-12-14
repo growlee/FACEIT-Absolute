@@ -29,6 +29,12 @@
   const MARKUP = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
   const notes = Object.freeze([
     Object.freeze({
+      version: '3.3.1',
+      items: Object.freeze([
+        '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.',
+      ]),
+    }),
+    Object.freeze({
       version: '3.3.0',
       items: Object.freeze(['Улучшена **производительность**.', 'Различные **мелкие улучшения**.']),
     }),
