@@ -2,15 +2,15 @@
   <img src="assets/banner.jpg" alt="FACEIT Absolute — FACEIT profile backgrounds and CS2 stats extension" width="100%" />
 </p>
 
-## FACEIT Absolute 3.2.0
+## FACEIT Absolute 3.3.0
 
-**New FACEIT interface support · Minor improvements**
+**Performance improvements · Minor improvements**
 
-The extension is adapted to the new FACEIT interface, with various minor improvements. Read the [3.2.0 release notes](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0) for changes, installation, and validation limits.
+This release improves performance and brings various minor improvements. Read the [3.3.0 release notes](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.3.0) for changes, installation, and validation limits.
 
-**[Chrome ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-chrome-github.zip) · [Firefox ZIP — unsigned](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-firefox-github.zip) · [Edge ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-edge-github.zip) · [Opera ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/FACEIT-ABSOLUTE-3.2.0-opera-github.zip) · [SHA-256](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.2.0/SHA256SUMS.txt)**
+**[Chrome ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.3.0/FACEIT-ABSOLUTE-3.3.0-chrome-github.zip) · [Firefox ZIP — unsigned](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.3.0/FACEIT-ABSOLUTE-3.3.0-firefox-github.zip) · [Edge ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.3.0/FACEIT-ABSOLUTE-3.3.0-edge-github.zip) · [Opera ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.3.0/FACEIT-ABSOLUTE-3.3.0-opera-github.zip) · [SHA-256](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.3.0/SHA256SUMS.txt)**
 
-Version 3.2.0 is available on GitHub; store versions may differ. Chrome, Edge and Opera require Chromium 127 or newer. The Firefox ZIP is unsigned and intended for temporary testing; use Firefox Add-ons for permanent installation.
+Version 3.3.0 is available on GitHub; store versions may differ. Chrome, Edge and Opera require Chromium 127 or newer. The Firefox ZIP is unsigned and intended for temporary testing; use Firefox Add-ons for permanent installation.
 
 ---
 
@@ -58,14 +58,14 @@ The images and animations show real profile customization examples. Available fe
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Google Chrome  | [Chrome Web Store](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)                                                                                                       |
 | Firefox        | [Firefox Add-ons](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)                                                                                                        |
-| Microsoft Edge | Install from Chrome Web Store or use the Edge ZIP from [release 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0).                                |
-| Opera          | Install from Chrome Web Store if supported by your version, or use the Opera ZIP from [release 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0). |
+| Microsoft Edge | Install from Chrome Web Store or use the Edge ZIP from [release 3.3.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.3.0).                                |
+| Opera          | Install from Chrome Web Store if supported by your version, or use the Opera ZIP from [release 3.3.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.3.0). |
 
 Install on a desktop computer. Browser-store versions may differ from GitHub releases.
 
 ### Manual installation in Chrome, Edge, or Opera
 
-1. Open [release 3.2.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.2.0) and download the ZIP for Chrome, Edge, or Opera.
+1. Open [release 3.3.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.3.0) and download the ZIP for Chrome, Edge, or Opera.
 2. Extract the archive into a separate folder.
 3. Open the extensions page: `chrome://extensions`, `edge://extensions`, or `opera://extensions`.
 4. Enable developer mode and select **Load unpacked**.
@@ -100,7 +100,7 @@ Download the ZIP for the same browser, extract it into your existing extension f
 
 **Where is the source code?**
 
-This public repository contains documentation and release packages. Source code and server components are kept in a separate private repository.
+The browser extension client source is published in [`extension/`](extension/) as a clean snapshot of each release. The backend API, server components, moderation tooling and private Git history remain in the private repository `growlee/FACEIT-Absolute-Private`.
 
 ## Support and privacy
 

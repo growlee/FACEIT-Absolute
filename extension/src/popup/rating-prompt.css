@@ -1,0 +1,123 @@
+/* Store rating request: the diagnostics notice frame with a star, a title, one line of
+   copy and three actions. Absent from GitHub builds together with rating-prompt.js. */
+/* One notice at a time: the request takes the diagnostics notice's place for this popup
+   only; the diagnostics notice returns once the request is answered. */
+.popup-notices:has(> #ratingPrompt:not([hidden])) > #diagnosticsBanner {
+  display: none;
+}
+
+.rating-prompt {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 0 8px;
+  align-items: start;
+  padding: 6px 8px;
+}
+
+.rating-prompt__icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--accent-fg);
+  fill: currentColor;
+}
+
+.rating-prompt__title {
+  font-size: var(--text-primary, 12.5px);
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.rating-prompt__text,
+.rating-prompt__actions {
+  grid-column: 2;
+}
+
+.rating-prompt__text {
+  margin: 0;
+  color: var(--faceit-muted);
+  font-size: var(--text-secondary, 12px);
+  line-height: 17px;
+}
+
+/* Rate and Not now start on the copy's left edge; Never sits on its right edge. */
+.rating-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 7px 0 1px;
+}
+
+.rating-prompt__never {
+  margin-left: auto;
+}
+
+.rating-prompt__rate,
+.rating-prompt__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  border-radius: 4px;
+  font: inherit;
+  font-size: var(--text-primary, 12.5px);
+  font-weight: 600;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+.rating-prompt__rate svg,
+.rating-prompt__action svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rating-prompt__rate svg .is-filled {
+  fill: currentColor;
+  stroke: none;
+}
+
+.rating-prompt__rate {
+  padding: 1px 12px 1px 10px;
+  border: 0;
+  background: var(--faceit-orange);
+  color: var(--accent-contrast);
+  text-decoration: none;
+}
+
+.rating-prompt__rate:hover {
+  background: var(--faceit-orange-hover);
+}
+
+.rating-prompt__action {
+  padding: 1px 0;
+  border: 0;
+  background: transparent;
+  color: var(--faceit-muted);
+}
+
+.rating-prompt__action:hover {
+  color: var(--faceit-text);
+}
+
+.rating-prompt__rate:focus-visible,
+.rating-prompt__action:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rating-prompt__rate,
+  .rating-prompt__action {
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+}

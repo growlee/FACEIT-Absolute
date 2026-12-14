@@ -1,0 +1,205 @@
+/* Information tab: feedback history and release notes. */
+.info-panel .info-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--accent-fg);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-fg);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.info-panel .info-badge[hidden] {
+  display: none;
+}
+
+.info-panel .info-history__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-panel .info-history__list[hidden] {
+  display: none;
+}
+
+.info-panel .info-history__item {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 8px;
+  background: var(--faceit-bg);
+}
+
+.info-panel .info-history__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.info-panel .info-history__time {
+  color: var(--faceit-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-panel .info-history__state {
+  padding: 1px 6px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 999px;
+  color: var(--faceit-muted);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.info-panel .info-history__state[data-state='reply'] {
+  border-color: var(--accent-fg);
+  color: var(--accent-fg);
+}
+
+.info-panel .info-history__message,
+.info-panel .info-history__reply-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.info-panel .info-history__reply {
+  display: grid;
+  gap: 4px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--accent-fg);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.info-panel .info-history__reply strong {
+  color: var(--accent-fg);
+  font-size: 11px;
+}
+
+.info-panel .info-patch-notes__body {
+  gap: 12px;
+}
+
+/* One card per release: a version chip, then regular-weight items. */
+.info-panel .info-patch-notes__release {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 9px;
+  background: var(--faceit-bg);
+}
+
+.info-panel .info-patch-notes__release:first-child {
+  border-color: color-mix(in srgb, var(--accent-fg) 40%, var(--faceit-border));
+}
+
+.info-panel .info-patch-notes__version {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--faceit-text);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.info-panel .info-patch-notes__items {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-panel .info-patch-notes__item {
+  position: relative;
+  padding-left: 14px;
+  color: color-mix(in srgb, var(--faceit-text) 82%, transparent);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.info-panel .info-patch-notes__item::before {
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-fg);
+  content: '';
+}
+
+.info-panel .info-patch-notes__item strong {
+  color: var(--faceit-text);
+  font-weight: 650;
+}
+
+.info-panel .info-patch-notes__link {
+  color: var(--accent-fg);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-fg) 45%, transparent);
+  text-underline-offset: 2px;
+}
+
+.info-panel .info-patch-notes__link:hover {
+  text-decoration-color: currentColor;
+}
+
+.info-panel .info-patch-notes__link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 1px;
+}
+
+.info-panel .info-history > summary:focus-visible,
+.info-panel .info-patch-notes > summary:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+/* A setting reached from a release-note link. */
+.fes-link-target {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+  animation: fes-link-target 2s ease-out forwards;
+}
+
+@keyframes fes-link-target {
+  0%,
+  60% {
+    outline-color: var(--accent-fg);
+  }
+
+  100% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fes-link-target {
+    animation: none;
+  }
+}
+
+/* Rows without their own card get a small inset so the outline does not touch text. */
+.hide-list__item.fes-link-target {
+  border-radius: 6px;
+  outline-offset: 4px;
+}

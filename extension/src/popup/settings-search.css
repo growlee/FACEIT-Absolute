@@ -1,0 +1,132 @@
+/* Search tab: field and the found settings. */
+.search-panel {
+  align-content: start;
+}
+
+.settings-search__field {
+  position: relative;
+  display: block;
+}
+
+.settings-search__field svg {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: var(--faceit-muted);
+  stroke-linecap: round;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.settings-search__field .map-text {
+  min-height: 38px;
+  padding-left: 34px;
+  font-size: 13px;
+}
+
+.settings-search__status {
+  margin: 0;
+}
+
+.settings-search__status:empty,
+.settings-search__results:empty {
+  display: none;
+}
+
+.settings-search__results {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-search__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 6px;
+  background: var(--faceit-panel);
+}
+
+.settings-search__go {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Rows without an inline control show that the name opens the setting. */
+.settings-search__item--go {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-search__item--go .settings-search__go {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.settings-search__item--go .settings-search__go::after {
+  content: '›';
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--faceit-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.settings-search__go:hover .settings-search__name {
+  color: var(--accent-fg);
+}
+
+.settings-search__go:focus-visible,
+.search-panel .switch input:focus-visible + .slider {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 3px;
+}
+
+.settings-search__name {
+  color: #dce3ea;
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.settings-search__path {
+  color: var(--faceit-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.settings-search__select {
+  width: auto;
+  max-width: 150px;
+  min-height: 30px;
+  padding: 5px 8px;
+}
+
+.search-panel .switch:has(input:disabled),
+.settings-search__select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.search-panel .switch:has(input:disabled) .slider {
+  cursor: not-allowed;
+}

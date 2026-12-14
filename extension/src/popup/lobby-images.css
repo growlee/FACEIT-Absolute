@@ -1,0 +1,138 @@
+/* One image per lobby item: an attach icon inside the item's field, or a small preview. */
+.maps-panel .lobby-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 4px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 7px;
+  background: var(--faceit-bg);
+}
+
+.maps-panel .lobby-field:focus-within {
+  border-color: var(--accent-fg);
+}
+
+/* Like a map position, the clear control appears only once the message has text. */
+.maps-panel .lobby-field:has(.map-text:placeholder-shown) .map-clear {
+  visibility: hidden;
+}
+
+.maps-panel .lobby-messages .lobby-field .map-text {
+  min-height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  outline: none;
+}
+
+/* The map position field gains a fourth column for the item image. */
+.maps-panel .map-position {
+  grid-template-columns: var(--icon-size) minmax(0, 1fr) 28px auto;
+}
+
+.maps-panel .slot-image {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.maps-panel .slot-image__add {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faceit-muted);
+  cursor: pointer;
+}
+
+.maps-panel .slot-image__add:hover {
+  background: var(--faceit-panel-soft);
+  color: var(--accent-fg);
+}
+
+.maps-panel .slot-image__thumb {
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent-fg) 55%, var(--faceit-border));
+  border-radius: 5px;
+  background: #08090a;
+  cursor: pointer;
+}
+
+.maps-panel .slot-image__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Remove sits on the preview corner and appears on hover or keyboard focus. */
+.maps-panel .slot-image__remove {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #66343e;
+  border-radius: 50%;
+  background: #321f24;
+  color: #ffb5c1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.maps-panel .slot-image:is(:hover, :focus-within) .slot-image__remove {
+  opacity: 1;
+}
+
+.maps-panel .slot-image__remove:hover {
+  border-color: #a65165;
+  background: #472730;
+}
+
+.maps-panel :is(.slot-image__add, .slot-image__remove) svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.maps-panel .slot-image__remove svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.4;
+}
+
+.maps-panel .slot-image button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.maps-panel .slot-image button:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+.maps-panel .slot-image-status:empty {
+  display: none;
+}

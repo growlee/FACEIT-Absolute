@@ -1,0 +1,150 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "127",
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
+  "version": "3.3.0",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "FACEIT Absolute",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": ["storage", "offscreen", "scripting"],
+  "host_permissions": [
+    "https://api.faceit.com/*",
+    "https://faceit-api.eelworg.ru/*",
+    "https://www.faceit.com/*",
+    "https://distribution.faceit-cdn.net/images/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "maps/*",
+        "maps/cropped/*",
+        "maps/radar/*",
+        "src/assets/audio/*",
+        "icons/icon128.png"
+      ],
+      "matches": ["https://www.faceit.com/*"]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://www.faceit.com/*"],
+      "js": [
+        "src/diagnostics.js",
+        "src/content/constants.js",
+        "src/shared/match-power-saving.js",
+        "src/content/features/match-power-saving.js",
+        "src/shared/extension-language.js",
+        "src/shared/profile-material-settings.js",
+        "src/shared/audio-codec.js",
+        "src/shared/clan-tags.js",
+        "src/shared/elo-forecast.js",
+        "src/shared/level-progress.js",
+        "src/shared/player-insights.js",
+        "src/shared/runtime-config.js",
+        "src/content/state.js",
+        "src/content/features/page-diagnostics.js",
+        "src/content/features/statistics-settings.js",
+        "src/content/features/runtime-config.js",
+        "src/content/utils/dom.js",
+        "src/content/features/auto-accept.js",
+        "src/content/features/matchmaking-button-text.js",
+        "src/content/utils/routing.js",
+        "src/content/features/heartbeat.js",
+        "src/content/features/profile-placement.js",
+        "src/content/utils/backend.js",
+        "src/content/utils/faceit-page-api.js",
+        "src/content/utils/faceit-ui-phrases.js",
+        "src/content/features/profile-background-effects.js",
+        "src/content/features/profile-glass-optics.js",
+        "src/content/features/profile-live-rim.js",
+        "src/content/features/profile-glass-scrollbar.js",
+        "src/content/features/profile-background.js",
+        "src/content/features/profile-copy.js",
+        "src/content/features/profile-try-on.js",
+        "src/content/features/profile-auto-blocks.js",
+        "src/content/features/profile-text-color.js",
+        "src/content/features/auto-reload.js",
+        "src/content/translations/ru.js",
+        "src/content/translations/en.js",
+        "src/content/utils/i18n.js",
+        "src/content/features/audio-chat.js",
+        "src/content/features/lobby-cards.js",
+        "src/content/features/player-notes.js",
+        "src/content/features/report-automation.js",
+        "src/content/features/map-chat.js",
+        "src/content/render/progress.js",
+        "src/content/utils/stats.js",
+        "src/content/render/profile.js",
+        "src/content/features/profile-stats.js",
+        "src/content/features/demo-upload.js",
+        "src/content/features/profile-encounters.js",
+        "src/content/features/statistics-lifecycle.js",
+        "src/content/features/profile-mounting.js",
+        "src/content/features/content-runtime-lifecycle.js",
+        "src/content/features/auto-connect.js",
+        "src/content/features/room-forecast.js",
+        "src/content/features/level-progress.js",
+        "src/content/features/player-insights.js",
+        "src/content/features/veto-auto-ban.js",
+        "src/content/render/map-stats.js",
+        "src/shared/patch-notes.js",
+        "src/content/features/patch-notes.js",
+        "src/content/features/clan-tags.js",
+        "content.js"
+      ],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.faceit.com/*"],
+      "js": ["src/content/features/audio-chat-transport.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://accounts.faceit.com/*"],
+      "js": ["src/content/features/faceit-auth-redirect-bridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://faceit.eelworg.ru/profile-library/*",
+        "https://faceit.eelworg.ru/audio-library/*",
+        "https://faceit.eelworg.ru/premium/*"
+      ],
+      "js": ["src/diagnostics.js", "src/content/features/profile-library-apply.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://faceit-api.eelworg.ru/extension/auth/faceit/callback*"],
+      "js": ["src/content/features/faceit-auth-completion.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://faceit.eelworg.ru/referrals/welcome*",
+        "https://faceit-api.eelworg.ru/referrals/welcome*"
+      ],
+      "js": ["src/content/features/referral-welcome.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

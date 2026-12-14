@@ -1,0 +1,115 @@
+#clanTagForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+#clanTagForm,
+#clanTagForm input,
+#clanTagForm button {
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+}
+
+#clanTagForm > label {
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.clan-tag-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#clanTagForm #clanTagText {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 7px;
+  background: #1d1f20;
+  color: var(--faceit-text);
+}
+
+#clanTagForm #clanTagText::placeholder {
+  color: #93979d;
+  font-style: normal;
+}
+
+#clanTagForm #clanTagColor {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid #353739;
+  border-radius: 7px;
+  background: #242628;
+  cursor: pointer;
+}
+
+#clanTagColor::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+#clanTagColor::-webkit-color-swatch {
+  border: 1px solid #818487;
+}
+
+#clanTagColor::-moz-color-swatch {
+  border: 1px solid #818487;
+}
+
+#clanTagForm #clanTagColorReset {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #242628;
+  color: #c7c9ce;
+  cursor: pointer;
+}
+
+#clanTagColorReset:hover:not(:disabled) {
+  background: #343638;
+  color: #fff;
+}
+
+#clanTagForm :is(input, button):disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+#clanTagStatus {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#clanTagStatus[hidden] {
+  display: none;
+}
+
+#clanTagAvatarPositionRow[hidden] {
+  display: none;
+}
+
+#clanTagAvatarPosition,
+#clanTagFontSize {
+  width: 45%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--faceit-orange);
+}

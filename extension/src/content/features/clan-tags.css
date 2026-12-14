@@ -1,0 +1,85 @@
+/* Clan tags never resize native portraits or their decorative frames. */
+[data-fes-clan-avatar] {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.fes-clan-tag[data-fes-clan-placement] {
+  display: inline-flex;
+  align-items: baseline;
+  box-sizing: border-box;
+  min-width: 0;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+  pointer-events: auto;
+}
+
+.fes-clan-tag-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+  pointer-events: none;
+}
+
+.fes-clan-tag-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-fes-clan-avatar] > .fes-clan-tag {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fes-clan-position, 100%) + var(--fes-clan-edge-offset, 3px));
+  left: calc(50% + var(--fes-clan-horizontal-offset, 0px));
+  transform: translate(-50%, var(--fes-clan-shift, -100%));
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--fes-clan-padding, 2px) 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--fes-clan-backing, #080808);
+  font:
+    700 var(--fes-clan-font-size, 12px) / var(--fes-clan-line-height, 16px) Inter,
+    Arial,
+    sans-serif;
+  text-shadow: none;
+}
+
+[data-fes-clan-avatar='below-avatar'] > .fes-clan-tag {
+  top: calc(100% + var(--fes-clan-bottom-border, 0px) + var(--fes-clan-below-gap, 6px));
+  transform: translateX(-50%);
+}
+
+/* Reserve only the space missing from the native gap below the portrait. */
+[data-fes-clan-reserve] {
+  margin-bottom: calc(var(--fes-clan-native-margin, 0px) + var(--fes-clan-reserve)) !important;
+  overflow: visible !important;
+}
+
+.fes-clan-tag[data-fes-clan-placement='nickname'] {
+  position: static;
+  flex: 0 1 auto;
+  max-width: 112px;
+  margin: 0 5px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  text-shadow: 0 1px 1px var(--fes-clan-outline, #000);
+}
+
+/* Let the tag yield first; very long nicknames retain their native ellipsis. */
+.fes-clan-tag[data-fes-clan-placement='nickname'] + [data-fes-clan-name] {
+  flex-shrink: 0;
+  max-width: calc(100% - 2ch - 9px);
+}

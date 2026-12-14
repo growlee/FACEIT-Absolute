@@ -1,0 +1,219 @@
+/* Veto auto-ban settings (adoption plan M7) in the «Вето» section of «Настройки матча».
+   Like the other sections it is a column of separate .map-row cards: the toggle card (accent
+   border while on, as the map rows), then one card per ban list, shown only while it is on. */
+.maps-panel .veto-auto-ban {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.maps-panel .veto-auto-ban__icon {
+  display: block;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 7px;
+  background: var(--faceit-panel-soft);
+  color: var(--faceit-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.maps-panel .veto-auto-ban__card:has(#vetoAutoBanEnabled:checked) .veto-auto-ban__icon {
+  color: var(--accent-fg);
+}
+
+.maps-panel .veto-auto-ban .setting__hint {
+  color: var(--faceit-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.maps-panel .veto-auto-ban__lists {
+  display: none;
+  gap: 8px;
+  min-width: 0;
+}
+
+.maps-panel .veto-auto-ban:has(#vetoAutoBanEnabled:checked) .veto-auto-ban__lists {
+  display: grid;
+}
+
+.maps-panel .veto-auto-ban :is(select, button):focus-visible,
+.maps-panel .veto-auto-ban .switch input:focus-visible + .slider {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+.maps-panel .veto-auto-ban__group {
+  gap: 8px;
+}
+
+/* The list title reads like a map name in the rows above. */
+.maps-panel .veto-auto-ban__title {
+  color: var(--faceit-text);
+}
+
+/* The visible number repeats the list position, which the <ol> already announces. */
+.veto-auto-ban__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.veto-auto-ban__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 6px 5px 8px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 8px;
+  background: var(--faceit-panel-soft);
+}
+
+.veto-auto-ban__drag {
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  margin: 0 -4px 0 -2px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--faceit-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.veto-auto-ban__drag svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.veto-auto-ban__drag:hover,
+.veto-auto-ban__drag:focus-visible {
+  color: var(--faceit-text);
+}
+
+.veto-auto-ban__drag:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 1px;
+}
+
+/* The carried card floats in a fixed layer above the popup while it follows the pointer;
+   being fixed, it never widens the page. */
+.veto-auto-ban__row.is-dragging {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  border-color: color-mix(in srgb, var(--accent-fg) 55%, var(--faceit-border));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  transform: scale(1.03);
+  pointer-events: none;
+  will-change: left, top;
+}
+
+.veto-auto-ban__row.is-dragging .veto-auto-ban__drag {
+  cursor: grabbing;
+}
+
+/* The place the carried card will drop into. */
+.veto-auto-ban__slot {
+  border: 1px dashed color-mix(in srgb, var(--accent-fg) 45%, var(--faceit-border));
+  border-radius: 8px;
+}
+
+/* No text selection while a card is carried. */
+body:has(.veto-auto-ban__row.is-dragging) {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.veto-auto-ban__order {
+  flex: 0 0 18px;
+  color: var(--accent-fg);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.veto-auto-ban__badge {
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.veto-auto-ban__badge--flag {
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.veto-auto-ban__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--faceit-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.veto-auto-ban__empty {
+  color: var(--faceit-muted);
+  font-size: 12px;
+}
+
+.veto-auto-ban__add {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.veto-auto-ban__add select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.veto-auto-ban__button {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--faceit-border);
+  border-radius: 5px;
+  background: var(--faceit-panel-soft);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.veto-auto-ban__button--icon {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.veto-auto-ban__button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.veto-auto-ban__button:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
