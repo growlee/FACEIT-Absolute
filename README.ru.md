@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="FACEIT Absolute — кастомизация профиля / profile customization" width="100%" />
+  <img src="assets/banner.jpg" alt="FACEIT Absolute — фон профиля и статистика FACEIT CS2" width="100%" />
 </p>
 
 ## FACEIT Absolute 3.2.0
@@ -18,13 +18,15 @@
   <a href="README.md">English</a> · <strong>Русский</strong>
 </p>
 
-# FACEIT Absolute — свой фон и оформление профиля
+# FACEIT Absolute — фон профиля и статистика FACEIT CS2
 
-Хочешь поставить фон на Фейсит и настроить профиль под себя? **FACEIT Absolute** — независимое расширение для браузера: свой фон, библиотека готовых изображений, прозрачность панелей, обводки и дополнительные данные FACEIT CS2.
+Хочешь поставить фон на Фейсит и настроить профиль под себя? **FACEIT Absolute** — независимое расширение для браузера: свой фон, библиотека готовых изображений, прозрачность панелей, обводки и расширенная статистика FACEIT CS2.
 
 **[Установить в Chrome](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)** · **[Установить в Firefox](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)** · **[Скачать ZIP для своего браузера](https://github.com/growlee/FACEIT-Absolute/releases/latest)**
 
 [Все способы установки](#установка) · [Библиотека фонов](https://faceit.eelworg.ru/profile-library/) · [Сайт проекта](https://faceit.eelworg.ru/)
+
+Сайт на твоём языке: [English](https://faceit.eelworg.ru/en/) · [Русский](https://faceit.eelworg.ru/) · [Українська](https://faceit.eelworg.ru/uk/) · [Polski](https://faceit.eelworg.ru/pl/) · [Deutsch](https://faceit.eelworg.ru/de/) · [Türkçe](https://faceit.eelworg.ru/tr/) · [Español](https://faceit.eelworg.ru/es/) · [Română](https://faceit.eelworg.ru/ro/) · [Français](https://faceit.eelworg.ru/fr/) · [Português](https://faceit.eelworg.ru/pt/) · [中文](https://faceit.eelworg.ru/zh/) · [Tiếng Việt](https://faceit.eelworg.ru/vi/) · [Қазақша](https://faceit.eelworg.ru/kk/) · [Oʻzbekcha](https://faceit.eelworg.ru/uz/)
 
 ![Профиль FACEIT со своим красным фоном, прозрачными панелями и цветными обводками](assets/profile-red.webp)
 

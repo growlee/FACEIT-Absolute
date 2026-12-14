@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="FACEIT Absolute — FACEIT profile customization and CS2 stats extension" width="100%" />
+  <img src="assets/banner.jpg" alt="FACEIT Absolute — FACEIT profile backgrounds and CS2 stats extension" width="100%" />
 </p>
 
 ## FACEIT Absolute 3.2.0
@@ -18,13 +18,15 @@ Version 3.2.0 is available on GitHub; store versions may differ. Chrome, Edge an
   <strong>English</strong> · <a href="README.ru.md">Русский</a>
 </p>
 
-# FACEIT Absolute — custom FACEIT profile backgrounds
+# FACEIT Absolute — FACEIT profile backgrounds & CS2 stats
 
-Want to change your FACEIT profile background and make the page your own? **FACEIT Absolute** is an independent browser extension with custom backgrounds, a background library, panel transparency, outlines, and additional FACEIT CS2 data.
+Want to change your FACEIT profile background and make the page your own? **FACEIT Absolute** is an independent browser extension with custom backgrounds, a background library, panel transparency, outlines, and extended FACEIT CS2 stats.
 
 **[Install in Chrome](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)** · **[Install in Firefox](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)** · **[Download a ZIP for your browser](https://github.com/growlee/FACEIT-Absolute/releases/latest)**
 
 [All installation methods](#installation) · [Background library](https://faceit.eelworg.ru/profile-library/) · [Project website](https://faceit.eelworg.ru/en/)
+
+Website in your language: [English](https://faceit.eelworg.ru/en/) · [Русский](https://faceit.eelworg.ru/) · [Українська](https://faceit.eelworg.ru/uk/) · [Polski](https://faceit.eelworg.ru/pl/) · [Deutsch](https://faceit.eelworg.ru/de/) · [Türkçe](https://faceit.eelworg.ru/tr/) · [Español](https://faceit.eelworg.ru/es/) · [Română](https://faceit.eelworg.ru/ro/) · [Français](https://faceit.eelworg.ru/fr/) · [Português](https://faceit.eelworg.ru/pt/) · [中文](https://faceit.eelworg.ru/zh/) · [Tiếng Việt](https://faceit.eelworg.ru/vi/) · [Қазақша](https://faceit.eelworg.ru/kk/) · [Oʻzbekcha](https://faceit.eelworg.ru/uz/)
 
 ![A FACEIT profile with a custom red background, transparent panels, and colored outlines](assets/profile-red.webp)
 
