@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="FACEIT Absolute — FACEIT profile backgrounds and CS2 stats extension" width="100%" />
+  <img src="assets/banner-en.png" alt="FACEIT Absolute — FACEIT profile backgrounds and CS2 stats extension" width="100%" />
 </p>
 
 ## FACEIT Absolute 3.3.0
