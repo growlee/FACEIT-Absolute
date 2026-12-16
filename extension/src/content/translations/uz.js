@@ -301,7 +301,6 @@
       'Fonni ruxsat etilgan hajmgacha tayyorlab boʻlmadi',
     'Изображение повреждено или не читается': 'Rasm shikastlangan yoki oʻqilmaydi',
     'Не удалось загрузить оформление профиля': 'Profil bezagini yuklab boʻlmadi',
-    'У игрока нет оформления': 'Oʻyinchida bezak yoʻq',
     'Загружаем оформление профиля…': 'Profil bezagi yuklanmoqda…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Ulangan akkaunt sozlamalari yuklanishini kuting.',
@@ -474,5 +473,12 @@
     'Различные **мелкие улучшения**.': 'Turli **kichik yaxshilanishlar**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Tuzatildi**: FACEIT sayti yangilangandan soʻng profil foni oʻrniga qora ekran koʻrsatilardi.',
+    'Поделиться стилем': 'Uslubni ulashish',
+    'Чтобы видеть мой фон и клан-тег в лобби': 'Lobbida fonim va klan-tegimni ko‘rish uchun',
+    'Ссылка скопирована': 'Havola nusxalandi',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      '**Koʻrinish** va **unumdorlik** biroz yaxshilandi.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Endi fonni **doʻstlar bilan ulashish** mumkin.',
   }),
 });

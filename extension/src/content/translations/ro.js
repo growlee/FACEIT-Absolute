@@ -307,7 +307,6 @@
       'Fundalul nu a putut fi pregătit în limita de dimensiune',
     'Изображение повреждено или не читается': 'Imaginea este deteriorată sau nu poate fi citită',
     'Не удалось загрузить оформление профиля': 'Personalizarea profilului nu a putut fi încărcată',
-    'У игрока нет оформления': 'Jucătorul nu are personalizare',
     'Загружаем оформление профиля…': 'Se încarcă personalizarea profilului…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Așteptați încărcarea setărilor contului conectat.',
@@ -479,5 +478,13 @@
     'Различные **мелкие улучшения**.': 'Diverse **îmbunătățiri minore**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Remediat**: după o actualizare a site-ului FACEIT, în locul fundalului de profil apărea un ecran negru.',
+    'Поделиться стилем': 'Distribuie stilul',
+    'Чтобы видеть мой фон и клан-тег в лобби':
+      'Pentru a-mi vedea fundalul și tag-ul de clan în lobby',
+    'Ссылка скопирована': 'Link copiat',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Mici îmbunătățiri **vizuale** și de **performanță**.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Acum un fundal poate fi **partajat cu prietenii**.',
   }),
 });

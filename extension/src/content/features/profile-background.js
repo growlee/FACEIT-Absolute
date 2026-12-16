@@ -233,6 +233,9 @@
   const MATCH_HISTORY_HEADER_ATTRIBUTE = 'data-fes-profile-background-match-header';
   const OWN_UPLOAD_BUTTON_ATTRIBUTE = 'data-fes-profile-background-own-upload';
   const OWN_LIBRARY_BUTTON_ATTRIBUTE = 'data-fes-profile-library-button';
+  const OWN_SHARE_BUTTON_ATTRIBUTE = 'data-fes-profile-share-button';
+  // The PNG card moved to the popup (it needs activeTab); this only removes a stale button.
+  const OWN_CARD_BUTTON_ATTRIBUTE = 'data-fes-profile-card-button';
   const OWN_UPLOAD_INPUT_ATTRIBUTE = 'data-fes-profile-background-own-upload-input';
   // Ряд-режим хоста действий с нашей кнопкой. Ставит JS в момент append:
   // :has(> :nth-child(3)) на динамически добавленном ребёнке в Chromium
@@ -407,6 +410,11 @@
   let historyMatchMarkDeadline = 0;
   let historyMatchMarkRows = null;
   let historyMatchMarkRowIndex = 0;
+  // Match link and text each win/loss mark was read from. A full pass keeps a
+  // mark while both are unchanged: stripping it left the row "unmarked", so the
+  // next FACEIT text update in it queued another full pass (~150 ms) every ~2 s.
+  const matchResultRowText = new WeakMap();
+  const getMatchResultRowSource = (row) => `${row.getAttribute('href')}\n${row.textContent}`;
   let historyMatchMarkRetryCount = 0;
   let historyMatchMarkStableAt = 0;
   let lastHistoryMatchMarkAt = 0;
@@ -632,6 +640,26 @@
       }
     });
     chrome.runtime.onMessage?.addListener((message, _sender, sendResponse) => {
+      if (message?.type === 'fesProfileCardCapture') {
+        if (message.phase === 'render' || message.phase === 'download') {
+          (message.phase === 'render'
+            ? renderProfileCardCapture(message)
+            : downloadProfileCardPng(message)
+          ).then(sendResponse, () => sendResponse({ ok: false }));
+
+          return true;
+        }
+        if (message.phase === 'restore' || message.phase === 'ping') {
+          if (message.phase === 'restore') restoreProfileCardCapture();
+          // prepared: this document still holds the capture layout.
+          sendResponse({ ok: true, prepared: Boolean(restoreProfileCardCaptureState) });
+
+          return false;
+        }
+        prepareProfileCardCapture().then(sendResponse, () => sendResponse({ ok: false }));
+
+        return true;
+      }
       if (message?.type === 'fesProfileBackgroundCropOpen') {
         openOwnProfileBackgroundCropModal();
         sendResponse({ ok: true });
@@ -682,6 +710,10 @@
     const isIgnoredProfileObserverNode = (node, includeBackdrop = true) => {
       const element =
         node?.nodeType === 1 ? /** @type {Element} */ (node) : node?.parentElement || null;
+
+      // Trackers add <script>/<noscript> to head/body seconds after load; they
+      // render nothing, yet each one cost a full profile marking pass.
+      if (element?.tagName === 'SCRIPT' || element?.tagName === 'NOSCRIPT') return true;
       const selector = includeBackdrop
         ? '.fes-root, [data-fes-profile-live-rim], [data-fes-profile-background-backdrop], [data-fes-profile-background-fullscreen-backdrop], [role="tooltip"], .recharts-tooltip-wrapper'
         : '.fes-root, [data-fes-profile-live-rim], [role="tooltip"], .recharts-tooltip-wrapper';
@@ -1253,7 +1285,7 @@
 
     return faceitAbsoluteNamespace.pageDiagnostics
       ? faceitAbsoluteNamespace.pageDiagnostics.measure(
-          'profile-render',
+          'profile-background',
           applyProfileBackgroundMeasured
         )
       : applyProfileBackgroundMeasured();
@@ -2212,10 +2244,14 @@
     // своей строкой во всю ширину (width:100% у детей inline-режима).
     recordOwnProfileActionsHostDiagnostic();
     const libraryButton = document.querySelector(`[${OWN_LIBRARY_BUTTON_ATTRIBUTE}]`);
+    const shareButton = document.querySelector(`[${OWN_SHARE_BUTTON_ATTRIBUTE}]`);
 
     if (button.parentElement !== uploadHost) uploadHost.append(button);
     if (libraryButton && libraryButton.parentElement !== uploadHost) {
       uploadHost.append(libraryButton);
+    }
+    if (shareButton && shareButton.parentElement !== uploadHost) {
+      uploadHost.append(shareButton);
     }
     setProfileBackgroundAttribute(uploadHost, INLINE_ACTIONS_ATTRIBUTE);
 
@@ -2310,9 +2346,225 @@
     libraryButton.setAttribute(OWN_LIBRARY_BUTTON_ATTRIBUTE, 'true');
     libraryButton.addEventListener('click', handleOwnProfileLibraryAction);
     document.body.append(libraryButton);
-    globalThis.FACEIT_ABSOLUTE.i18n.localizeOwned(libraryButton);
+    globalThis.FACEIT_ABSOLUTE?.i18n?.localizeOwned?.(libraryButton);
+
+    const shareButton = document.createElement('button');
+
+    shareButton.type = 'button';
+    shareButton.className = 'fes-profile-background-upload-button';
+    domUtils.replaceChildrenFromSafeHtml(
+      shareButton,
+      `
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="2"></circle>
+        <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+      <span>${globalThis.FACEIT_ABSOLUTE?.i18n?.literal?.('Поделиться стилем') || 'Поделиться стилем'}</span>
+    `
+    );
+    shareButton.setAttribute(OWN_SHARE_BUTTON_ATTRIBUTE, 'true');
+    shareButton.addEventListener('click', () => void handleOwnProfileShareAction(shareButton));
+    document.body.append(shareButton);
+    globalThis.FACEIT_ABSOLUTE?.i18n?.localizeOwned?.(shareButton);
 
     return button;
+  }
+
+  function flashOwnProfileActionLabel(button, text, durationMs = 2200) {
+    const span = button?.querySelector?.('span');
+
+    if (!span) return;
+    const previous = button.dataset.fesOriginalLabel || span.textContent;
+
+    button.dataset.fesOriginalLabel = previous;
+    span.textContent = text;
+    clearTimeout(Number(button.dataset.fesFlashTimer) || 0);
+    button.dataset.fesFlashTimer = String(
+      setTimeout(() => {
+        if (span.isConnected && button.dataset.fesOriginalLabel) {
+          span.textContent = button.dataset.fesOriginalLabel;
+        }
+      }, durationMs)
+    );
+  }
+
+  async function handleOwnProfileShareAction(shareButton) {
+    const literal = globalThis.FACEIT_ABSOLUTE?.i18n?.literal;
+    const styleShare = globalThis.FES_STYLE_SHARE;
+    const language = globalThis.FACEIT_ABSOLUTE?.i18n?.getCurrentLang?.() || 'ru';
+    const libraryItemId =
+      remoteProfileBackgroundDescriptor?.library_item_id ||
+      remoteProfileCopySnapshot?.libraryItemId ||
+      '';
+    const settings = profileCustomizationPreviewSettings || remoteProfileBackgroundSettings;
+    const shareUrl = styleShare?.buildShareUrl
+      ? styleShare.buildShareUrl({ libraryItemId, settings, language })
+      : 'https://faceit.eelworg.ru/profile-library/?ref=profile_share';
+    const shareText = styleShare?.buildShareText
+      ? styleShare.buildShareText({ shareUrl, translateLiteral: literal })
+      : shareUrl;
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      flashOwnProfileActionLabel(
+        shareButton,
+        literal?.('Ссылка скопирована') || 'Ссылка скопирована'
+      );
+    } catch {
+      flashOwnProfileActionLabel(
+        shareButton,
+        literal?.('Не удалось скопировать') || 'Не удалось скопировать'
+      );
+    }
+  }
+
+  // The popup's PNG card is a screenshot of this tab (activeTab). Before it is
+  // taken, our page buttons hide and the profile scrolls to the top; the reply
+  // is the content area, so FACEIT's sidebar and the scrollbar stay outside.
+  const PROFILE_CARD_CAPTURE_CLASS = 'fes-profile-card-capture';
+  let restoreProfileCardCaptureState = null;
+
+  function restoreProfileCardCapture() {
+    const restore = restoreProfileCardCaptureState;
+
+    restoreProfileCardCaptureState = null;
+    restore?.();
+  }
+
+  // FACEIT paints skeleton bars and an avatar spinner until the profile data
+  // arrive; images in view must have loaded too. Only what is shown counts,
+  // and after 8 s the card takes the profile as it is: one click, one card.
+  async function waitForProfileCardContentLoaded(content) {
+    const root = content || document.body;
+    const isShown = (element) => {
+      if (element.checkVisibility && !element.checkVisibility({ visibilityProperty: true })) {
+        return false;
+      }
+      const rect = element.getBoundingClientRect();
+
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight &&
+        rect.right > 0 &&
+        rect.left < window.innerWidth
+      );
+    };
+    const isLoading = () =>
+      Array.from(root.querySelectorAll('[class*="skeleton" i], [class*="spinner" i]')).some(
+        isShown
+      ) || Array.from(root.querySelectorAll('img')).some((img) => !img.complete && isShown(img));
+    const deadline = Date.now() + 8000;
+
+    while (isLoading() && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+    // Loaded cards fade in.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+
+  // The background worker hands back the screenshot; the page renders the card
+  // (canvas needs a document) and returns it for the popup to download. When
+  // the popup has closed, the background asks this fresh page to download it.
+  const PROFILE_CARD_PNG_DATA_URL = /^data:image\/png;base64,/i;
+
+  async function renderProfileCardCapture(message) {
+    const styleShare = globalThis.FES_STYLE_SHARE;
+
+    if (
+      !styleShare?.generateProfileCardPngBlob ||
+      !PROFILE_CARD_PNG_DATA_URL.test(String(message?.screenshotUrl || ''))
+    ) {
+      return { ok: false };
+    }
+    const blob = await styleShare.generateProfileCardPngBlob({
+      screenshotUrl: message.screenshotUrl,
+      rect: message.rect,
+      viewportWidth: message.viewportWidth,
+      iconUrl: chrome.runtime.getURL('icons/icon128.png'),
+    });
+    const pngDataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+
+    return { ok: true, pngDataUrl };
+  }
+
+  async function downloadProfileCardPng(message) {
+    const styleShare = globalThis.FES_STYLE_SHARE;
+    const pngDataUrl = String(message?.pngDataUrl || '');
+
+    const blob = PROFILE_CARD_PNG_DATA_URL.test(pngDataUrl)
+      ? styleShare?.dataImageUrlToBlob?.(pngDataUrl)
+      : null;
+
+    if (!blob || !styleShare?.deliverCardPngBlob) return { ok: false };
+
+    // No clipboard here: without a click on the page Chrome would ask for it.
+    await styleShare.deliverCardPngBlob(blob, message.nickname, { copy: false });
+
+    return { ok: true };
+  }
+
+  async function prepareProfileCardCapture() {
+    restoreProfileCardCapture();
+    const nickname = getNicknameFromProfileUrl(location.pathname) || '';
+
+    if (!nickname) return { ok: false, reason: 'not-profile' };
+    const content = document.getElementById('canvas-body');
+    const scroller =
+      content instanceof HTMLElement && content.scrollHeight > content.clientHeight
+        ? content
+        : document.scrollingElement;
+    const previousScrollTop = scroller ? scroller.scrollTop : 0;
+    // A popup closed mid-capture never sends restore.
+    const restoreTimer = setTimeout(restoreProfileCardCapture, 15000);
+
+    restoreProfileCardCaptureState = () => {
+      clearTimeout(restoreTimer);
+      document.documentElement.classList.remove(PROFILE_CARD_CAPTURE_CLASS);
+      if (scroller) scroller.scrollTop = previousScrollTop;
+    };
+    document.documentElement.classList.add(PROFILE_CARD_CAPTURE_CLASS);
+    if (scroller) scroller.scrollTop = 0;
+    // A hidden tab runs no animation frames; the timer keeps prepare from stalling.
+    await new Promise((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+      setTimeout(resolve, 250);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await waitForProfileCardContentLoaded(content instanceof HTMLElement ? content : null);
+
+    const contentArea = (
+      content instanceof HTMLElement
+        ? content
+        : getCurrentProfileBackgroundLayer() || document.documentElement
+    ).getBoundingClientRect();
+    const contentWidth = content instanceof HTMLElement ? content.clientWidth : contentArea.width;
+    const left = Math.max(0, contentArea.left);
+    const top = Math.max(0, contentArea.top);
+    const right = Math.min(window.innerWidth, contentArea.left + contentWidth);
+    const bottom = Math.min(window.innerHeight, contentArea.bottom);
+
+    if (right - left < 200 || bottom - top < 150) {
+      restoreProfileCardCapture();
+
+      return { ok: false, reason: 'no-contentArea' };
+    }
+
+    return {
+      ok: true,
+      nickname,
+      viewportWidth: window.innerWidth,
+      rect: { x: left, y: top, width: right - left, height: bottom - top },
+    };
   }
 
   function handleOwnProfileLibraryAction() {
@@ -2419,6 +2671,8 @@
   function removeOwnProfileBackgroundUploadButton() {
     document.querySelector(`[${OWN_UPLOAD_BUTTON_ATTRIBUTE}]`)?.remove();
     document.querySelector(`[${OWN_LIBRARY_BUTTON_ATTRIBUTE}]`)?.remove();
+    document.querySelector(`[${OWN_SHARE_BUTTON_ATTRIBUTE}]`)?.remove();
+    document.querySelector(`[${OWN_CARD_BUTTON_ATTRIBUTE}]`)?.remove();
     for (const host of document.querySelectorAll(`[${INLINE_ACTIONS_ATTRIBUTE}]`)) {
       removeProfileBackgroundAttribute(host, INLINE_ACTIONS_ATTRIBUTE);
     }
@@ -5245,6 +5499,7 @@
 
       if (!result || result === prev) continue;
       setProfileBackgroundAttribute(row, MATCH_HISTORY_RESULT_ATTRIBUTE, result);
+      matchResultRowText.set(row, getMatchResultRowSource(row));
       if (row.hasAttribute(CARD_ATTRIBUTE)) {
         removeProfileBackgroundAttribute(row, CARD_ATTRIBUTE);
       }
@@ -6061,9 +6316,9 @@
     document.documentElement.setAttribute('data-fes-profile-background-load-state', state);
     let status = document.querySelector('[data-fes-profile-background-status]');
 
-    // Failures stay invisible: no load or media error is ever announced; the page
-    // keeps the stand-in background or FACEIT's own.
-    if (['ready', 'idle', 'unavailable', 'error'].includes(state)) {
+    // Failures and a profile with no customization stay invisible: nothing is
+    // announced; the page keeps the stand-in background or FACEIT's own.
+    if (['ready', 'idle', 'empty', 'unavailable', 'error'].includes(state)) {
       status?.remove();
 
       return;
@@ -6076,10 +6331,7 @@
       document.body.append(status);
     }
     if (status) {
-      const text =
-        state === 'empty'
-          ? globalThis.FACEIT_ABSOLUTE.i18n.literal('У игрока нет оформления')
-          : globalThis.FACEIT_ABSOLUTE.i18n.literal('Загружаем оформление профиля…');
+      const text = globalThis.FACEIT_ABSOLUTE.i18n.literal('Загружаем оформление профиля…');
 
       if (status.textContent !== text) status.textContent = text;
     }
@@ -7110,6 +7362,8 @@
         faceitPlayerId,
         allowCopy: customization?.allow_copy !== false,
         hasActive: Boolean(assetUrl),
+        libraryItemId:
+          typeof customization?.library_item_id === 'string' ? customization.library_item_id : '',
       };
 
       // Терминальный исход: success или authoritative empty — ретраи стоп.
@@ -8758,7 +9012,15 @@
       removeProfileBackgroundAttribute(element, CHROME_ATTRIBUTE);
       removeProfileBackgroundAttribute(element, PROFILE_ELO_AREA_GRADIENT_ATTRIBUTE);
       removeProfileBackgroundAttribute(element, PRIMARY_PROFILE_TAB_ACTIVE_ATTRIBUTE);
-      element.removeAttribute(MATCH_HISTORY_RESULT_ATTRIBUTE);
+      // A marking pass (keepLayer) keeps a win/loss mark its row text still
+      // backs; a full clear (state teardown) always strips it.
+      if (
+        !keepLayer ||
+        !/MatchLink-sc-/.test(String(element.className || '')) ||
+        matchResultRowText.get(element) !== getMatchResultRowSource(element)
+      ) {
+        removeProfileBackgroundAttribute(element, MATCH_HISTORY_RESULT_ATTRIBUTE);
+      }
       removeProfileBackgroundAttribute(element, MATCH_HISTORY_HEADER_ATTRIBUTE);
     });
   }
@@ -8892,7 +9154,7 @@
       };
 
       if (faceitAbsoluteNamespace.pageDiagnostics) {
-        faceitAbsoluteNamespace.pageDiagnostics.measure('profile-render', run);
+        faceitAbsoluteNamespace.pageDiagnostics.measure('profile-surface-marks', run);
       } else {
         run();
       }
@@ -9774,16 +10036,21 @@
 
       return isGuestBookProfileSection(normalizeProfileCardText(section.textContent || ''), rect);
     });
+    const nativeGuestBookSections = getNativeGuestBookProfileSections(layer);
+    // A titled native section is the guestbook; a box inside it qualified only
+    // while its comments were still loading. Marking it then depended on a later
+    // unrelated pass to clear it again.
     const guestBookSurfaces = new Set(
       guestBookSections.filter(
         (section) =>
-          !guestBookSections.some((child) => child !== section && section.contains(child))
+          !guestBookSections.some((child) => child !== section && section.contains(child)) &&
+          !nativeGuestBookSections.some((native) => native !== section && native.contains(section))
       )
     );
 
     // Native guestbook headings can outlive a hidden body; mark the whole section
     // without depending on its current height or generic card/wrapper paint.
-    for (const section of getNativeGuestBookProfileSections(layer)) {
+    for (const section of nativeGuestBookSections) {
       guestBookSurfaces.add(section);
       // A Col host outside div/section/article/aside never reaches the loop
       // below; mark it here so the gap probes cannot stay open forever.
@@ -11322,8 +11589,10 @@
   function markMatchHistoryResult(row) {
     const result = getMatchHistoryResult(row);
 
-    if (result) setProfileBackgroundAttribute(row, MATCH_HISTORY_RESULT_ATTRIBUTE, result);
-    else row.removeAttribute(MATCH_HISTORY_RESULT_ATTRIBUTE);
+    if (result) {
+      setProfileBackgroundAttribute(row, MATCH_HISTORY_RESULT_ATTRIBUTE, result);
+      matchResultRowText.set(row, getMatchResultRowSource(row));
+    } else row.removeAttribute(MATCH_HISTORY_RESULT_ATTRIBUTE);
   }
 
   function getMatchHistoryResult(row) {

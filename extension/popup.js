@@ -152,6 +152,13 @@ function isFaceitAuthUiState(state) {
   const profileBackgroundClearButton = /** @type {HTMLButtonElement} */ (
     document.querySelector('#profileBackgroundClear')
   );
+  const profileStyleShareButton = /** @type {HTMLButtonElement | null} */ (
+    document.querySelector('#profileStyleShareButton')
+  );
+  const profileStyleShareCardButton = /** @type {HTMLButtonElement | null} */ (
+    document.querySelector('#profileStyleShareCardButton')
+  );
+  const profileStyleShareStatus = document.querySelector('#profileStyleShareStatus');
   const profileBackgroundDeleteConfirmation = /** @type {HTMLElement} */ (
     document.querySelector('#profileBackgroundDeleteConfirmation')
   );
@@ -761,6 +768,7 @@ function isFaceitAuthUiState(state) {
   let hasProfileBackground = false;
   let faceitAuthRequestId = '';
   let faceitAuthPlayerId = '';
+  let faceitAuthNickname = '';
   let faceitAuthStateStatus = 'disconnected';
   // Гидратация StatusGet (verifier 92f6d96c, 2026-09-13): клик по синк-тумблеру
   // в первые секунды после открытия попапа публиковал НЕДОгидратированные
@@ -1282,6 +1290,15 @@ function isFaceitAuthUiState(state) {
         if (!stale) profileCustomizationEditPending = false;
         applyProfileCustomizationStatus(response.data, stale);
         if (!stale) previewProfileCustomizationSettings(getProfileCustomizationSettings(), false);
+        if (
+          !stale &&
+          (response?.data?.active ||
+            response?.data?.has_active ||
+            response?.data?.profile?.asset_url ||
+            response?.data?.active_customization?.asset_url)
+        ) {
+          void globalThis.FES_RATING_PROMPT?.notifyBackgroundSaved?.();
+        }
       }
     );
   }
@@ -2200,6 +2217,7 @@ function isFaceitAuthUiState(state) {
 
     faceitAuthRequestId = requestId;
     faceitAuthPlayerId = status === 'connected' ? playerId : '';
+    faceitAuthNickname = status === 'connected' ? nickname : '';
     faceitAuthStateStatus = status;
     if (typeof revocationPending === 'boolean') {
       faceitAuthRevocationPending = revocationPending;
@@ -2247,7 +2265,8 @@ function isFaceitAuthUiState(state) {
         lockedActions.append(faceitAuthLogoutButton);
       }
     } else if (connectedActions && faceitAuthLogoutButton.parentElement !== connectedActions) {
-      connectedActions.append(faceitAuthLogoutButton);
+      // Logout stays first in the chip, before the profile-card download.
+      connectedActions.prepend(faceitAuthLogoutButton);
     }
     faceitAuthConnectButton.hidden = status === 'connected';
     faceitAuthLogoutButton.hidden = status !== 'connected' && !faceitAuthRevocationPending;
@@ -2676,6 +2695,7 @@ function isFaceitAuthUiState(state) {
         profileLibraryCopyAllowedSaving;
     }
     syncProfileLibrarySubmitAvailability();
+    syncProfileStyleShareControls();
   }
 
   function requestProfileCustomizationDeletion(event) {
@@ -2768,13 +2788,31 @@ function isFaceitAuthUiState(state) {
   }
 
   function applyProfileCustomizationStatus(data = {}, preserveControls = false) {
+    const previous = confirmedProfileCustomization;
     const pending = data?.pending_customization || null;
     const active = data?.active_customization || null;
     const latest = data?.latest_customization || null;
-    const profile = data?.profile || data?.customization || active || latest || null;
+    const rawProfile = data?.profile || data?.customization || active || latest || null;
+    let nextProfile =
+      rawProfile && typeof rawProfile === 'object' && !Array.isArray(rawProfile)
+        ? rawProfile
+        : null;
 
-    confirmedProfileCustomization =
-      profile && typeof profile === 'object' && !Array.isArray(profile) ? profile : null;
+    if (nextProfile && !nextProfile.library_item_id && previous?.library_item_id) {
+      const sameAssetId =
+        nextProfile.asset_id && previous.asset_id && nextProfile.asset_id === previous.asset_id;
+      const sameAssetUrl =
+        !nextProfile.asset_id &&
+        !previous.asset_id &&
+        nextProfile.asset_url &&
+        nextProfile.asset_url === previous.asset_url;
+
+      if (sameAssetId || sameAssetUrl) {
+        nextProfile = { ...nextProfile, library_item_id: previous.library_item_id };
+      }
+    }
+
+    confirmedProfileCustomization = nextProfile;
     if (data?.media_privileges)
       profileMediaSoundAllowed = data.media_privileges.video_audio === true;
     if (!preserveControls) applyProfileCustomizationCloudProfile(confirmedProfileCustomization);
@@ -3301,6 +3339,170 @@ function isFaceitAuthUiState(state) {
 
     profileLibraryExpandButton.disabled = !expanded && !(authOnline && hasActiveProfile);
     syncProfileLibrarySoundField();
+  }
+
+  function hasSavedPopupClanTag() {
+    const clanInput = /** @type {HTMLInputElement | null} */ (
+      document.querySelector('#clanTagText')
+    );
+
+    return Boolean(clanInput?.value?.trim());
+  }
+
+  function syncProfileStyleShareControls() {
+    if (profileStyleShareButton) {
+      profileStyleShareButton.hidden = !(
+        faceitAuthStateStatus === 'connected' &&
+        (hasProfileBackground || hasSavedPopupClanTag())
+      );
+    }
+  }
+
+  function buildPopupShareText() {
+    const styleShare = globalThis.FES_STYLE_SHARE;
+    const settings = getProfileCustomizationSettings();
+    const language = globalThis.FES_EXTENSION_LANGUAGE?.getLanguage?.() || 'ru';
+    const shareUrl = styleShare?.buildShareUrl
+      ? styleShare.buildShareUrl({
+          libraryItemId: confirmedProfileCustomization?.library_item_id || '',
+          settings,
+          language,
+        })
+      : 'https://faceit.eelworg.ru/profile-library/?ref=profile_share';
+
+    return styleShare?.buildShareText
+      ? styleShare.buildShareText({
+          shareUrl,
+          translateLiteral: globalThis.FES_POPUP_I18N?.literal,
+        })
+      : shareUrl;
+  }
+
+  globalThis.FES_STYLE_SHARE_SYNC = syncProfileStyleShareControls;
+  globalThis.FES_STYLE_SHARE_BUILD_TEXT = buildPopupShareText;
+
+  if (profileStyleShareButton) {
+    profileStyleShareButton.addEventListener('click', async () => {
+      const shareText = buildPopupShareText();
+
+      try {
+        await navigator.clipboard.writeText(shareText);
+        if (profileStyleShareStatus) {
+          profileStyleShareStatus.textContent = globalThis.FES_POPUP_I18N.literal(
+            'Ссылка и текст для лобби скопированы'
+          );
+        }
+      } catch {
+        if (profileStyleShareStatus) {
+          profileStyleShareStatus.textContent = globalThis.FES_POPUP_I18N.literal(
+            'Не удалось скопировать ссылку'
+          );
+        }
+      }
+    });
+  }
+
+  // The card is a screenshot of the user's own FACEIT profile. The background
+  // worker opens the profile if needed (same tab on FACEIT, a new tab next to
+  // any other site), captures it, and the PNG comes back here to download.
+  // A FACEIT tab needs only the toolbar click in Chrome (activeTab survives
+  // same-origin navigation); another site, and Firefox (its activeTab ends
+  // with the page), need the optional all-sites access, asked once.
+  const FACEIT_PAGE_URL = /^https:\/\/www\.faceit\.com\//i;
+  const OWN_PROFILE_PAGE_URL = /^https:\/\/www\.faceit\.com\/[^/]+\/players\/([^/?#]+)/i;
+  const IS_FIREFOX_POPUP = typeof globalThis.browser?.runtime?.getBrowserInfo === 'function';
+  let profileCardActiveTab = null;
+
+  void chrome.tabs
+    .query({ active: true, currentWindow: true })
+    .then(([tab]) => {
+      profileCardActiveTab = tab || null;
+    })
+    .catch(() => undefined);
+
+  function isOwnProfileTabUrl(url) {
+    const match = String(url || '').match(OWN_PROFILE_PAGE_URL);
+
+    try {
+      return (
+        decodeURIComponent(match?.[1] || '').toLowerCase() ===
+        String(faceitAuthNickname || '').toLowerCase()
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  if (profileStyleShareCardButton) {
+    profileStyleShareCardButton.addEventListener('click', async () => {
+      const literal = globalThis.FES_POPUP_I18N.literal;
+      const setStatus = (text) => {
+        if (profileStyleShareStatus) profileStyleShareStatus.textContent = literal(text);
+      };
+      const tab = profileCardActiveTab;
+
+      if (!faceitAuthNickname || !tab?.id) {
+        setStatus('Не удалось создать PNG-визитку');
+
+        return;
+      }
+      const tabUrl = String(tab.url || '');
+      const needsAllUrls =
+        !isOwnProfileTabUrl(tabUrl) && (IS_FIREFOX_POPUP || !FACEIT_PAGE_URL.test(tabUrl));
+      // Both start in this tick: the prompt needs the click's activation and may
+      // close the popup, so the background waits for the grant on its own.
+      const accessRequest = needsAllUrls
+        ? chrome.permissions.request({ origins: ['<all_urls>'] }).catch(() => false)
+        : Promise.resolve(true);
+      const port = chrome.runtime.connect({ name: 'fesProfileCard' });
+      const runResult = new Promise((resolve) => {
+        port.onMessage.addListener(resolve);
+        port.onDisconnect.addListener(() => resolve(null));
+      });
+      const pageLocale = tabUrl.match(
+        /^https:\/\/www\.faceit\.com\/([a-z]{2}(?:-[a-z]{2})?)\//i
+      )?.[1];
+
+      port.postMessage({
+        type: 'run',
+        tabId: tab.id,
+        nickname: faceitAuthNickname,
+        locale:
+          pageLocale || (globalThis.FES_EXTENSION_LANGUAGE?.getLanguage?.() === 'ru' ? 'ru' : 'en'),
+        needsAllUrls,
+      });
+      profileStyleShareCardButton.disabled = true;
+      setStatus('Готовим PNG-визитку…');
+      try {
+        if (!(await accessRequest)) {
+          port.postMessage({ type: 'cancel' });
+          setStatus('Без доступа к сайтам визитку можно сделать только со страницы FACEIT');
+
+          return;
+        }
+        const result = await runResult;
+
+        if (!result?.ok) {
+          setStatus(result?.error || 'Не удалось создать PNG-визитку');
+
+          return;
+        }
+        const styleShare = globalThis.FES_STYLE_SHARE;
+        const blob = styleShare?.dataImageUrlToBlob?.(result.pngDataUrl);
+
+        if (!blob || !styleShare?.deliverCardPngBlob) throw new Error('No card');
+        const delivered = await styleShare.deliverCardPngBlob(blob, faceitAuthNickname);
+
+        setStatus(
+          delivered.copiedImage ? 'PNG-визитка скачана и скопирована' : 'PNG-визитка скачана'
+        );
+      } catch {
+        setStatus('Не удалось создать PNG-визитку');
+      } finally {
+        port.disconnect();
+        profileStyleShareCardButton.disabled = false;
+      }
+    });
   }
 
   // Backgrounds of admin/media uploads keep their audio; its name is asked

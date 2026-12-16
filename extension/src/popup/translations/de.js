@@ -578,4 +578,26 @@
   'Различные **мелкие улучшения**.': 'Verschiedene **kleinere Verbesserungen**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Behoben**: Nach einem Update der FACEIT-Website wurde statt des Profilhintergrunds ein schwarzer Bildschirm angezeigt.',
+  'Поделиться стилем': 'Stil teilen',
+  'Скачать визитку профиля': 'Profilkarte herunterladen',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Ohne Zugriff auf Websites geht die Karte nur von einer FACEIT-Seite aus',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Profil geöffnet – öffne die Erweiterung noch einmal über das Symbol in der Leiste',
+  'Визитка уже готовится…': 'Die Karte wird schon erstellt…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'Das Profil lädt noch, versuche es erneut',
+  'Откройте расширение значком на панели браузера':
+    'Öffne die Erweiterung über ihr Symbol in der Browserleiste',
+  'Чтобы видеть мой фон и клан-тег в лобби':
+    'Um meinen Hintergrund und Clan-Tag in der Lobby zu sehen',
+  'Ссылка и текст для лобби скопированы': 'Link und Lobby-Text kopiert',
+  'Не удалось скопировать ссылку': 'Link konnte nicht kopiert werden',
+  'Готовим PNG-визитку…': 'PNG-Karte wird erstellt…',
+  'PNG-визитка скачана и скопирована': 'PNG-Karte heruntergeladen und kopiert',
+  'PNG-визитка скачана': 'PNG-Karte heruntergeladen',
+  'Не удалось создать PNG-визитку': 'PNG-Karte konnte nicht erstellt werden',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    'Kleine Verbesserungen bei **Optik** und **Leistung**.',
+  'Теперь фоном можно **поделиться с друзьями**.':
+    'Hintergründe lassen sich jetzt **mit Freunden teilen**.',
 });

@@ -1614,6 +1614,10 @@
         background: rgba(15, 16, 17, 0.72);
         backdrop-filter: blur(10px);
       }
+      /* The profile-card download is its own button beside the account chip. */
+      #profileCustomizationOnline[hidden] + .preview-card-button {
+        display: none;
+      }
       .customization-account > span {
         display: flex;
         align-items: center;
@@ -1776,6 +1780,31 @@
       }
       .customization-panel .background-actions {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .clan-tag-share-actions[hidden] {
+        display: none;
+      }
+      .clan-tag-share-actions .button svg {
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+      /* Replace | Library | share icon: the icon column exists only while it is shown. */
+      .customization-panel
+        .background-preview-controls
+        .background-actions:has(> .background-share-button:not([hidden])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) 34px;
+      }
+      .customization-panel .background-share-button {
+        width: 34px;
+        padding: 0;
+      }
+      .clan-tag-share-actions {
+        display: flex;
+        margin-top: 6px;
+      }
+      .clan-tag-share-actions .button {
+        width: 100%;
       }
       .customization-panel .background-effect-preview {
         min-height: 0;
@@ -2933,18 +2962,6 @@
         border-bottom: 1px solid var(--faceit-border);
       }
 
-      .info-row--stack {
-        display: grid;
-        gap: 12px;
-      }
-
-      .info-row__head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-
       .info-row__copy {
         display: grid;
         flex: 1 1 auto;
@@ -3680,6 +3697,11 @@
               </button>
             </div>
             <p id="clanTagStatus" role="status" aria-live="polite" hidden></p>
+            <div id="clanTagShareActions" class="clan-tag-share-actions" hidden>
+              <button id="clanTagShareButton" class="button button--ghost" type="button">
+                Поделиться стилем
+              </button>
+            </div>
           </form>
         </section>
         <section class="panel audio-panel" data-panel="audio" role="tabpanel">
@@ -4543,6 +4565,25 @@
                           </button>
                         </div>
                       </div>
+                      <button
+                        title="Скачать визитку профиля"
+                        aria-label="Скачать визитку профиля"
+                        id="profileStyleShareCardButton"
+                        class="preview-icon-button preview-card-button"
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M12 4v11M7 10l5 5 5-5M4 19h16" />
+                        </svg>
+                      </button>
                       <div class="background-preview-controls__tools">
                         <label
                           class="preview-icon-button"
@@ -4628,6 +4669,29 @@
                           <path d="m16 6 4 14M12 6v14M8 8v12M4 4v16" /></svg
                         >Библиотека</a
                       >
+                      <button
+                        title="Поделиться стилем"
+                        aria-label="Поделиться стилем"
+                        id="profileStyleShareButton"
+                        class="button button--ghost background-share-button"
+                        type="button"
+                        hidden
+                      >
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <circle cx="18" cy="5" r="3" />
+                          <circle cx="6" cy="12" r="3" />
+                          <circle cx="18" cy="19" r="3" />
+                          <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -4649,6 +4713,12 @@
                 <small
                   id="profileBackgroundStatus"
                   class="setting__hint setting__status setting__full"
+                ></small>
+                <small
+                  id="profileStyleShareStatus"
+                  class="setting__hint setting__status setting__full"
+                  role="status"
+                  aria-live="polite"
                 ></small>
               </div>
               <p class="customization-connect-required setting__hint">
@@ -6276,8 +6346,8 @@
               <span class="slider"></span>
             </span>
           </label>
-          <div class="info-row info-row--stack">
-            <span class="info-row__head">
+          <details id="diagnosticLog" class="customization-section info-feedback">
+            <summary class="customization-summary">
               <svg
                 class="customization-icon"
                 data-customization-icon="clipboard"
@@ -6288,31 +6358,35 @@
                 <path
                   d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"
                 /></svg
-              ><span class="info-row__copy"
+              ><span
                 ><strong>Диагностика расширения</strong
                 ><small>Локальный журнал без URL и токенов</small></span
-              >
-            </span>
-            <div class="background-actions info-actions">
-              <button id="diagnosticLogExport" class="button info-primary" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5" />
-                </svg>
-                <span>Экспорт логов</span>
-              </button>
-              <button id="diagnosticLogClear" class="button info-clear" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-                </svg>
-                <span>Очистить</span>
-              </button>
+              ><svg class="customization-chevron" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </summary>
+            <div class="customization-section__body info-feedback__body">
+              <div class="background-actions info-actions">
+                <button id="diagnosticLogExport" class="button info-primary" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5" />
+                  </svg>
+                  <span>Экспорт логов</span>
+                </button>
+                <button id="diagnosticLogClear" class="button info-clear" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+                  </svg>
+                  <span>Очистить</span>
+                </button>
+              </div>
+              <small
+                id="diagnosticLogStatus"
+                class="setting__hint setting__status"
+                role="status"
+              ></small>
             </div>
-            <small
-              id="diagnosticLogStatus"
-              class="setting__hint setting__status"
-              role="status"
-            ></small>
-          </div>
+          </details>
           <details class="customization-section info-feedback">
             <summary class="customization-summary">
               <svg

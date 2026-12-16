@@ -309,7 +309,6 @@
       'Hintergrund konnte nicht auf die zulässige Größe gebracht werden',
     'Изображение повреждено или не читается': 'Bild ist beschädigt oder nicht lesbar',
     'Не удалось загрузить оформление профиля': 'Profildesign konnte nicht geladen werden',
-    'У игрока нет оформления': 'Spieler hat kein Design',
     'Загружаем оформление профиля…': 'Profildesign wird geladen…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Warte, bis die Einstellungen des verbundenen Kontos geladen sind.',
@@ -485,5 +484,13 @@
     'Различные **мелкие улучшения**.': 'Verschiedene **kleinere Verbesserungen**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Behoben**: Nach einem Update der FACEIT-Website wurde statt des Profilhintergrunds ein schwarzer Bildschirm angezeigt.',
+    'Поделиться стилем': 'Stil teilen',
+    'Чтобы видеть мой фон и клан-тег в лобби':
+      'Um meinen Hintergrund und Clan-Tag in der Lobby zu sehen',
+    'Ссылка скопирована': 'Link kopiert',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Kleine Verbesserungen bei **Optik** und **Leistung**.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Hintergründe lassen sich jetzt **mit Freunden teilen**.',
   }),
 });

@@ -564,4 +564,25 @@
   'Различные **мелкие улучшения**.': 'Nhiều **cải tiến nhỏ**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Đã sửa**: sau một bản cập nhật của trang FACEIT, màn hình đen hiển thị thay cho hình nền hồ sơ.',
+  'Поделиться стилем': 'Chia sẻ phong cách',
+  'Скачать визитку профиля': 'Tải thẻ hồ sơ',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Không có quyền truy cập trang web, chỉ có thể tạo thẻ từ trang FACEIT',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Đã mở hồ sơ — hãy mở tiện ích từ biểu tượng trên thanh công cụ một lần nữa',
+  'Визитка уже готовится…': 'Thẻ đang được tạo…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'Hồ sơ vẫn đang tải, hãy thử lại',
+  'Откройте расширение значком на панели браузера':
+    'Mở tiện ích bằng biểu tượng trên thanh trình duyệt',
+  'Чтобы видеть мой фон и клан-тег в лобби': 'Để xem hình nền và thẻ clan của tôi trong sảnh',
+  'Ссылка и текст для лобби скопированы': 'Đã sao chép liên kết và lời mời sảnh',
+  'Не удалось скопировать ссылку': 'Không thể sao chép liên kết',
+  'Готовим PNG-визитку…': 'Đang tạo thẻ PNG…',
+  'PNG-визитка скачана и скопирована': 'Đã tải xuống và sao chép thẻ PNG',
+  'PNG-визитка скачана': 'Đã tải xuống thẻ PNG',
+  'Не удалось создать PNG-визитку': 'Không thể tạo thẻ PNG',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    'Cải thiện nhỏ về **giao diện** và **hiệu năng**.',
+  'Теперь фоном можно **поделиться с друзьями**.':
+    'Giờ đây bạn có thể **chia sẻ hình nền với bạn bè**.',
 });

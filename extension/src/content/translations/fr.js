@@ -312,7 +312,6 @@
     'Изображение повреждено или не читается': 'L’image est endommagée ou illisible',
     'Не удалось загрузить оформление профиля':
       'Impossible de charger la personnalisation du profil',
-    'У игрока нет оформления': 'Ce joueur n’a pas de personnalisation',
     'Загружаем оформление профиля…': 'Chargement de la personnalisation du profil…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Attendez le chargement des paramètres du compte connecté.',
@@ -484,5 +483,13 @@
     'Различные **мелкие улучшения**.': 'Diverses **petites améliorations**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Corrigé** : après une mise à jour du site FACEIT, un écran noir apparaissait à la place du fond de profil.',
+    'Поделиться стилем': 'Partager le style',
+    'Чтобы видеть мой фон и клан-тег в лобби':
+      'Pour voir mon fond et mon tag de clan dans le salon',
+    'Ссылка скопирована': 'Lien copié',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Petites améliorations **visuelles** et de **performances**.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Vous pouvez désormais **partager un fond avec vos amis**.',
   }),
 });

@@ -111,7 +111,7 @@ const { initializeProfileMounting, ensureProfileBlock, waitForProfileLayout, rem
 
 const measurePage = faceitAbsolute.pageDiagnostics?.wrap || ((_name, fn) => fn);
 const routeMutations = measurePage('route-mutations', handleRouteMutations);
-const profileMount = measurePage('profile-render', insertInlineBlock);
+const profileMount = measurePage('profile-mount', insertInlineBlock);
 const routeChange = measurePage('route-change', handleRouteChange);
 
 const { activate, delay } = faceitAbsolute.contentRuntimeLifecycle.create({

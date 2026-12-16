@@ -566,4 +566,24 @@
   'Различные **мелкие улучшения**.': 'Various **minor improvements**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Fixed**: after a FACEIT site update, a black screen was shown instead of the profile background.',
+  'Поделиться стилем': 'Share style',
+  'Скачать визитку профиля': 'Download profile card',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Without site access, the card can only be made from a FACEIT page',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Profile opened — open the extension from the toolbar icon once more',
+  'Визитка уже готовится…': 'The card is already being made…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'The profile is still loading, try again',
+  'Откройте расширение значком на панели браузера': 'Open the extension from its toolbar icon',
+  'Чтобы видеть мой фон и клан-тег в лобби': 'To see my background and clan tag in lobby',
+  'Ссылка и текст для лобби скопированы': 'Link and lobby message copied',
+  'Не удалось скопировать ссылку': 'Could not copy link',
+  'Готовим PNG-визитку…': 'Creating PNG card…',
+  'PNG-визитка скачана и скопирована': 'PNG card downloaded and copied',
+  'PNG-визитка скачана': 'PNG card downloaded',
+  'Не удалось создать PNG-визитку': 'Could not create PNG card',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    'Small **visual** and **performance** improvements.',
+  'Теперь фоном можно **поделиться с друзьями**.':
+    'You can now **share a background with friends**.',
 });

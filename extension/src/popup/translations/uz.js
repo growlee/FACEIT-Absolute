@@ -571,4 +571,24 @@
   'Различные **мелкие улучшения**.': 'Turli **kichik yaxshilanishlar**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Tuzatildi**: FACEIT sayti yangilangandan soʻng profil foni oʻrniga qora ekran koʻrsatilardi.',
+  'Поделиться стилем': 'Uslubni ulashish',
+  'Скачать визитку профиля': 'Profil kartasini yuklab olish',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Saytlarga ruxsatsiz vizitkani faqat FACEIT sahifasidan yaratish mumkin',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Profil ochildi — kengaytmani paneldagi belgidan yana bir bor oching',
+  'Визитка уже готовится…': 'Vizitka allaqachon tayyorlanmoqda…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'Profil hali yuklanmoqda, qayta urinib ko‘ring',
+  'Откройте расширение значком на панели браузера':
+    'Kengaytmani brauzer panelidagi belgisi orqali oching',
+  'Чтобы видеть мой фон и клан-тег в лобби': 'Lobbida fonim va klan-tegimni ko‘rish uchun',
+  'Ссылка и текст для лобби скопированы': 'Havola va lobbi matni nusxalandi',
+  'Не удалось скопировать ссылку': 'Havolani nusxalab bo‘lmadi',
+  'Готовим PNG-визитку…': 'PNG karta yaratilmoqda…',
+  'PNG-визитка скачана и скопирована': 'PNG karta yuklab olindi va nusxalandi',
+  'PNG-визитка скачана': 'PNG karta yuklab olindi',
+  'Не удалось создать PNG-визитку': 'PNG kartani yaratib bo‘lmadi',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    '**Koʻrinish** va **unumdorlik** biroz yaxshilandi.',
+  'Теперь фоном можно **поделиться с друзьями**.': 'Endi fonni **doʻstlar bilan ulashish** mumkin.',
 });

@@ -300,7 +300,6 @@
       'Arka plan boyut sınırı içinde hazırlanamadı',
     'Изображение повреждено или не читается': 'Görsel bozuk veya okunamıyor',
     'Не удалось загрузить оформление профиля': 'Profil özelleştirmesi yüklenemedi',
-    'У игрока нет оформления': 'Oyuncunun özelleştirmesi yok',
     'Загружаем оформление профиля…': 'Profil özelleştirmesi yükleniyor…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Bağlı hesabın ayarlarının yüklenmesini bekleyin.',
@@ -473,5 +472,12 @@
     'Различные **мелкие улучшения**.': 'Çeşitli **küçük iyileştirmeler**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Düzeltildi**: FACEIT sitesindeki bir güncellemeden sonra profil arka planı yerine siyah ekran görünüyordu.',
+    'Поделиться стилем': 'Stili paylaş',
+    'Чтобы видеть мой фон и клан-тег в лобби': 'Lobide arka planımı ve klan etiketimi görmek için',
+    'Ссылка скопирована': 'Bağlantı kopyalandı',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Küçük **görsel** ve **performans** iyileştirmeleri.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Arka planlar artık **arkadaşlarla paylaşılabilir**.',
   }),
 });

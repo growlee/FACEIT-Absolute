@@ -5,7 +5,9 @@
 (() => {
   const STATE_KEY = 'fesRatingPromptV1';
   const INSTALL_KEY = 'fesReferralInstallV1';
+  const BACKGROUND_SAVED_KEY = 'fesRatingBackgroundSavedAt';
   const DAY_MS = 86_400_000;
+  const APPLY_DELAY_MS = 3 * DAY_MS;
   const FIRST_DELAY_MS = 7 * DAY_MS;
   const SNOOZE_MS = 14 * DAY_MS;
   // Other notices resolve from storage and a worker reply; let them settle first.
@@ -38,27 +40,47 @@
     return null;
   }
 
+  function isApplyDue(state, installedAt, now, backgroundSavedAt) {
+    if (state?.applyTriggeredAt) return false;
+    const savedAt = Number(backgroundSavedAt);
+
+    return (
+      Number.isFinite(savedAt) &&
+      savedAt >= installedAt &&
+      savedAt - installedAt >= APPLY_DELAY_MS &&
+      now - installedAt >= APPLY_DELAY_MS
+    );
+  }
+
   /**
    * Whether the request may be shown now.
    *
    * @param {any} state Stored prompt state.
    * @param {number} installedAt Current installation time, ms.
    * @param {number} now Current time, ms.
+   * @param {object} [options] Trigger options.
+   * @param {number} [options.backgroundSavedAt] Timestamp when a background was saved, ms.
    * @returns {boolean} Eligibility apart from other visible notices.
    */
-  function isDue(state, installedAt, now) {
+  function isDue(state, installedAt, now, options = {}) {
     if (state?.done) return false;
-    if (!(now - installedAt >= FIRST_DELAY_MS)) return false;
+    if (!Number.isFinite(installedAt) || !Number.isFinite(now)) return false;
     const snoozedUntil = Number(state?.snoozedUntil);
 
-    return !(Number.isFinite(snoozedUntil) && now < snoozedUntil);
+    if (Number.isFinite(snoozedUntil) && now < snoozedUntil) return false;
+    if (now - installedAt >= FIRST_DELAY_MS) return true;
+
+    return isApplyDue(state, installedAt, now, options?.backgroundSavedAt);
   }
 
   globalThis.FES_RATING_PROMPT = Object.freeze({
+    APPLY_DELAY_MS,
+    BACKGROUND_SAVED_KEY,
     FIRST_DELAY_MS,
     SNOOZE_MS,
     STATE_KEY,
     isDue,
+    notifyBackgroundSaved,
     storeFor,
   });
 
@@ -66,7 +88,7 @@
   const readStorage = () =>
     new Promise((resolve) => {
       try {
-        storage.get([STATE_KEY, INSTALL_KEY], (stored) =>
+        storage.get([STATE_KEY, INSTALL_KEY, BACKGROUND_SAVED_KEY], (stored) =>
           resolve(globalThis.chrome.runtime.lastError ? null : stored || {})
         );
       } catch {
@@ -94,12 +116,59 @@
     });
   const settle = () => new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
 
-  /** Show the request once per popup when it is due and no other notice is visible. */
-  async function start() {
+  let startInFlight = false;
+  let pendingRetry = false;
+
+  /** Record a fresh background save and surface the request when eligible. */
+  async function notifyBackgroundSaved() {
+    if (!storage) return;
+    const savedAt = Date.now();
+
+    await new Promise((resolve) => {
+      try {
+        storage.set({ [BACKGROUND_SAVED_KEY]: savedAt }, () => resolve());
+      } catch {
+        resolve();
+      }
+    });
+    await start({ skipSettle: true });
+  }
+
+  /**
+   * Show the request once per popup when it is due and no other notice is visible.
+   *
+   * @param {object} [options] Display options.
+   * @param {boolean} [options.skipSettle] Skip settle delay after live background save.
+   */
+  async function start(options = {}) {
+    const skipSettle = options?.skipSettle === true;
     const notices = document.querySelector('.popup-notices');
 
-    if (!notices || !storage) return;
-    const [stored, channel] = await Promise.all([readStorage(), readChannel(), settle()]);
+    if (!notices || !storage || document.getElementById('ratingPrompt')) return;
+    if (startInFlight) {
+      if (skipSettle) pendingRetry = true;
+
+      return;
+    }
+    startInFlight = true;
+    pendingRetry = false;
+    try {
+      await show({ notices, skipSettle });
+    } finally {
+      startInFlight = false;
+      if (pendingRetry && !document.getElementById('ratingPrompt')) {
+        pendingRetry = false;
+        void start({ skipSettle: true });
+      }
+    }
+  }
+
+  async function show({ notices, skipSettle }) {
+    const [stored, channel] = await Promise.all([
+      readStorage(),
+      readChannel(),
+      skipSettle ? Promise.resolve() : settle(),
+    ]);
     const store = storeFor(
       channel,
       typeof globalThis.browser?.runtime?.getBrowserInfo === 'function'
@@ -117,6 +186,7 @@
     }
     const recorded = Date.parse(stored[INSTALL_KEY]?.installed_at);
     const installedAt = Number.isFinite(recorded) ? recorded : Number(state.firstSeenAt);
+    const backgroundSavedAt = Number(stored[BACKGROUND_SAVED_KEY]);
     // The diagnostics notice is informational and stays until dismissed, which most users
     // never do; it would block this request for good. rating-prompt.css hides it while the
     // request is visible, without dismissing it.
@@ -124,7 +194,16 @@
     const othersVisible = () =>
       [...notices.children].some((notice) => !yields.has(notice.id) && !notice.hidden);
 
-    if (!isDue(state, installedAt, now) || othersVisible()) return;
+    if (
+      document.getElementById('ratingPrompt') ||
+      !isDue(state, installedAt, now, { backgroundSavedAt }) ||
+      othersVisible()
+    )
+      return;
+    if (!(now - installedAt >= FIRST_DELAY_MS) && !state.applyTriggeredAt) {
+      state = { ...state, applyTriggeredAt: now };
+      void writeState(state);
+    }
     const { literal } = globalThis.FES_POPUP_I18N;
     const banner = document.createElement('div');
 
@@ -251,6 +330,12 @@
       childList: true,
     });
   }
+
+  globalThis.chrome?.storage?.onChanged?.addListener?.((changes, areaName) => {
+    if (areaName === 'local' && Object.hasOwn(changes, BACKGROUND_SAVED_KEY)) {
+      void start({ skipSettle: true });
+    }
+  });
 
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', () => void start(), { once: true });

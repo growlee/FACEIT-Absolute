@@ -108,6 +108,13 @@
   const color = document.querySelector('#clanTagColor');
   const status = document.querySelector('#clanTagStatus');
   const reset = document.querySelector('#clanTagColorReset');
+  const shareActions = document.querySelector('#clanTagShareActions');
+  const shareButton = document.querySelector('#clanTagShareButton');
+
+  function syncShareVisibility(value) {
+    if (shareActions) shareActions.hidden = !String(value || '').trim();
+    globalThis.FES_STYLE_SHARE_SYNC?.();
+  }
   const controls = [...form.querySelectorAll('input,button')];
   let playerId = '';
   let generation = 0;
@@ -197,6 +204,7 @@
     ready = false;
     form.removeAttribute('aria-busy');
     lock(true);
+    syncShareVisibility('');
     announce('Загрузка клантега…');
     try {
       const data = await send({ type: 'fesClanTagOwn' });
@@ -209,6 +217,7 @@
       ready = true;
       announce('');
       lock(false);
+      syncShareVisibility(data.tag.text);
     } catch (error) {
       if (current === generation) announce(errorMessage(error, 'Не удалось загрузить клантег.'));
     }
@@ -245,6 +254,7 @@
       }
       form.removeAttribute('aria-busy');
       announce(draft() ? '' : 'До 24 символов, без управляющих знаков.');
+      syncShareVisibility(data.tag.text);
     } catch (error) {
       if (current !== generation) return;
       ready = false;
@@ -255,6 +265,21 @@
 
       announce(message, !/Откройте настройки/.test(message));
     }
+  }
+
+  if (shareButton) {
+    shareButton.addEventListener('click', async () => {
+      const textToShare =
+        globalThis.FES_STYLE_SHARE_BUILD_TEXT?.() ||
+        'https://faceit.eelworg.ru/profile-library/?ref=profile_share';
+
+      try {
+        await navigator.clipboard.writeText(textToShare);
+        announce('Ссылка и текст для лобби скопированы');
+      } catch {
+        announce('Не удалось скопировать ссылку');
+      }
+    });
   }
 
   form.addEventListener('submit', (event) => {

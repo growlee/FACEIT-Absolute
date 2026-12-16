@@ -569,4 +569,24 @@
   'Различные **мелкие улучшения**.': 'Çeşitli **küçük iyileştirmeler**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Düzeltildi**: FACEIT sitesindeki bir güncellemeden sonra profil arka planı yerine siyah ekran görünüyordu.',
+  'Поделиться стилем': 'Stili paylaş',
+  'Скачать визитку профиля': 'Profil kartını indir',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Site erişimi olmadan kart yalnızca bir FACEIT sayfasından oluşturulabilir',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Profil açıldı — uzantıyı araç çubuğundaki simgeden bir kez daha aç',
+  'Визитка уже готовится…': 'Kart zaten hazırlanıyor…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'Profil hâlâ yükleniyor, tekrar dene',
+  'Откройте расширение значком на панели браузера': 'Uzantıyı tarayıcı çubuğundaki simgesinden aç',
+  'Чтобы видеть мой фон и клан-тег в лобби': 'Lobide arka planımı ve klan etiketimi görmek için',
+  'Ссылка и текст для лобби скопированы': 'Bağlantı ve lobi mesajı kopyalandı',
+  'Не удалось скопировать ссылку': 'Bağlantı kopyalanamadı',
+  'Готовим PNG-визитку…': 'PNG kart hazırlanıyor…',
+  'PNG-визитка скачана и скопирована': 'PNG kart indirildi ve kopyalandı',
+  'PNG-визитка скачана': 'PNG kart indirildi',
+  'Не удалось создать PNG-визитку': 'PNG kart oluşturulamadı',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    'Küçük **görsel** ve **performans** iyileştirmeleri.',
+  'Теперь фоном можно **поделиться с друзьями**.':
+    'Arka planlar artık **arkadaşlarla paylaşılabilir**.',
 });

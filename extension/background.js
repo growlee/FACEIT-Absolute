@@ -2587,6 +2587,251 @@ async function sendReferralRequest(operation, state, extra = {}) {
   return withTechnicalData;
 }
 
+// Profile card: open the own FACEIT profile if needed, screenshot it, let the
+// page render the PNG and hand it to the popup to download (an extension
+// download, so FACEIT never meets the repeated-download prompt). The popup
+// may close meanwhile (a new tab takes focus, a permission prompt), so the run
+// lives here and a closed popup's card is downloaded by the fresh profile page.
+const PROFILE_CARD_FACEIT_PAGE = /^https:\/\/www\.faceit\.com\//i;
+const PROFILE_CARD_PROFILE_PAGE = /^https:\/\/www\.faceit\.com\/[^/]+\/players\/([^/?#]+)/i;
+const PROFILE_CARD_FAILED = 'Не удалось создать PNG-визитку';
+const PROFILE_CARD_LOADING = 'Профиль ещё загружается, попробуйте ещё раз';
+let profileCardRunActive = false;
+// A newer click supersedes a run still waiting for the all-sites grant (its
+// popup may have closed with the prompt, so no cancel ever arrives).
+let profileCardRunGeneration = 0;
+
+function isOwnProfileCardUrl(url, nickname) {
+  const match = String(url || '').match(PROFILE_CARD_PROFILE_PAGE);
+
+  try {
+    return decodeURIComponent(match?.[1] || '').toLowerCase() === nickname.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+// A page that never answers (hidden, frozen) must not hold the one-run lock.
+function sendProfileCardPhase(tabId, payload) {
+  let timer;
+
+  return Promise.race([
+    extensionApi.tabs
+      .sendMessage(tabId, { type: 'fesProfileCardCapture', ...payload }, { frameId: 0 })
+      .catch(() => null),
+    new Promise((resolve) => {
+      timer = setTimeout(() => resolve(null), 20000);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
+const waitProfileCard = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The prepared own profile is still the document in front. Not tab.status:
+// a frame loading late reports a page that is long shown as loading.
+async function isProfileCardTabReady(tabId, nickname) {
+  const tab = await extensionApi.tabs.get(tabId).catch(() => null);
+
+  return Boolean(
+    tab?.active &&
+    isOwnProfileCardUrl(tab.url, nickname) &&
+    (await sendProfileCardPhase(tabId, { phase: 'ping' }))?.prepared === true
+  );
+}
+
+async function waitForProfileCardTab(tabId, nickname, freshPage) {
+  const deadline = Date.now() + 30000;
+  let settled = !freshPage;
+
+  while (Date.now() < deadline) {
+    const tab = await extensionApi.tabs.get(tabId).catch(() => null);
+
+    if (!tab) return { error: PROFILE_CARD_FAILED };
+    // The content script answers only once the new document is ready.
+    if (isOwnProfileCardUrl(tab.url, nickname)) {
+      // A just-loaded profile applies its own background after the page.
+      if (!settled) {
+        if (await sendProfileCardPhase(tabId, { phase: 'ping' })) {
+          settled = true;
+          await waitProfileCard(2000);
+        } else {
+          await waitProfileCard(500);
+        }
+        continue;
+      }
+      const prepared = await sendProfileCardPhase(tabId, { phase: 'prepare' });
+
+      if (prepared?.ok) {
+        if (String(prepared.nickname || '').toLowerCase() === nickname.toLowerCase()) {
+          return { prepared };
+        }
+        await sendProfileCardPhase(tabId, { phase: 'restore' });
+      } else if (prepared?.reason === 'no-contentArea') {
+        // Too small a window: waiting will not fix it. Any other answer may
+        // still come from the page being left.
+        return { error: PROFILE_CARD_FAILED };
+      }
+    }
+    await waitProfileCard(500);
+  }
+
+  return { error: PROFILE_CARD_LOADING };
+}
+
+// Another site needs the optional all-sites access the popup is asking for.
+async function waitForProfileCardAccess(isCancelled) {
+  const deadline = Date.now() + 60000;
+
+  while (Date.now() < deadline && !isCancelled()) {
+    if (await extensionApi.permissions.contains({ origins: ['<all_urls>'] }).catch(() => false)) {
+      return true;
+    }
+    await waitProfileCard(300);
+  }
+
+  return false;
+}
+
+async function runProfileCardCapture(message, isCancelled = () => false) {
+  const nickname = typeof message.nickname === 'string' ? message.nickname.trim() : '';
+  const locale = /^[a-z]{2}(?:-[a-z]{2})?$/i.test(String(message.locale || ''))
+    ? message.locale
+    : 'en';
+  const tab = Number.isInteger(message.tabId)
+    ? await extensionApi.tabs.get(message.tabId).catch(() => null)
+    : null;
+
+  if (!tab?.id || !nickname || nickname.length > 64)
+    return { ok: false, error: PROFILE_CARD_FAILED };
+  if (message.needsAllUrls === true && !(await waitForProfileCardAccess(isCancelled))) {
+    return {
+      ok: false,
+      error: 'Без доступа к сайтам визитку можно сделать только со страницы FACEIT',
+    };
+  }
+  if (profileCardRunActive) return { ok: false, error: 'Визитка уже готовится…' };
+  profileCardRunActive = true;
+  try {
+    return await captureOwnProfileCard(tab, nickname, locale);
+  } finally {
+    profileCardRunActive = false;
+  }
+}
+
+async function captureOwnProfileCard(tab, nickname, locale) {
+  const profileUrl = `https://www.faceit.com/${locale}/players/${encodeURIComponent(nickname)}`;
+  let targetId = tab.id;
+  let freshPage = false;
+
+  if (!isOwnProfileCardUrl(tab.url, nickname)) {
+    if (PROFILE_CARD_FACEIT_PAGE.test(String(tab.url || ''))) {
+      await extensionApi.tabs.update(tab.id, { url: profileUrl });
+    } else {
+      const created = await extensionApi.tabs.create({
+        url: profileUrl,
+        active: true,
+        windowId: tab.windowId,
+        index: tab.index + 1,
+      });
+
+      targetId = created.id;
+    }
+    freshPage = true;
+  } else if (!(await sendProfileCardPhase(tab.id, { phase: 'ping' }))) {
+    // A tab opened before an extension update has no live content script.
+    await extensionApi.tabs.reload(tab.id);
+    freshPage = true;
+  }
+
+  const ready = await waitForProfileCardTab(targetId, nickname, freshPage);
+
+  if (ready.error) return { ok: false, error: ready.error };
+  let screenshotUrl = '';
+
+  try {
+    // captureVisibleTab shows whatever tab is in front: only ever the own profile.
+    if (!(await isProfileCardTabReady(targetId, nickname))) {
+      return { ok: false, error: PROFILE_CARD_LOADING };
+    }
+    const target = await extensionApi.tabs.get(targetId);
+
+    screenshotUrl = await extensionApi.tabs.captureVisibleTab(target.windowId, { format: 'png' });
+    if (!(await isProfileCardTabReady(targetId, nickname))) {
+      return { ok: false, error: PROFILE_CARD_LOADING };
+    }
+  } catch (error) {
+    if (!/activeTab|all_urls|permission/i.test(String(error?.message || ''))) {
+      return { ok: false, error: PROFILE_CARD_FAILED };
+    }
+
+    // activeTab comes only from the toolbar icon and may not outlive the page we just opened.
+    return {
+      ok: false,
+      error: freshPage
+        ? 'Профиль открыт — откройте расширение значком на панели ещё раз'
+        : 'Откройте расширение значком на панели браузера',
+    };
+  } finally {
+    await sendProfileCardPhase(targetId, { phase: 'restore' });
+  }
+
+  const rendered = await sendProfileCardPhase(targetId, {
+    phase: 'render',
+    screenshotUrl,
+    rect: ready.prepared.rect,
+    viewportWidth: ready.prepared.viewportWidth,
+  });
+
+  return /^data:image\/png;base64,/i.test(String(rendered?.pngDataUrl || ''))
+    ? // Only a page this run opened may download the card itself: on an older
+      // page Chrome would ask about repeated downloads from FACEIT.
+      { ok: true, pngDataUrl: rendered.pngDataUrl, fallbackTabId: freshPage ? targetId : null }
+    : { ok: false, error: PROFILE_CARD_FAILED };
+}
+
+function handleProfileCardPort(port) {
+  if (port.name !== 'fesProfileCard') return;
+  if (!isDiagnosticPopupSender(port.sender)) {
+    port.disconnect();
+
+    return;
+  }
+  let popupOpen = true;
+  let cancelled = false;
+
+  port.onDisconnect.addListener(() => {
+    popupOpen = false;
+  });
+  port.onMessage.addListener((message) => {
+    if (message?.type === 'cancel') cancelled = true;
+    if (message?.type !== 'run') return;
+    const generation = (profileCardRunGeneration += 1);
+
+    runProfileCardCapture(message, () => cancelled || generation !== profileCardRunGeneration)
+      .catch(() => ({ ok: false, error: PROFILE_CARD_FAILED, pngDataUrl: '', fallbackTabId: null }))
+      .then(async (result) => {
+        if (popupOpen) {
+          try {
+            port.postMessage({ ok: result.ok, error: result.error, pngDataUrl: result.pngDataUrl });
+
+            return;
+          } catch {
+            // Closed between the check and the post: the page downloads it.
+          }
+        }
+        if (result.ok && Number.isInteger(result.fallbackTabId)) {
+          await sendProfileCardPhase(result.fallbackTabId, {
+            phase: 'download',
+            pngDataUrl: result.pngDataUrl,
+            nickname: message.nickname,
+          });
+        }
+      });
+  });
+}
+
+chrome.runtime.onConnect?.addListener(handleProfileCardPort);
+
 function isReferralWelcomeSender(sender) {
   try {
     const url = new URL(sender?.url || '');
@@ -4145,7 +4390,16 @@ function formatProfileCustomizationError(status, payload = {}) {
   if (error === 'profile_font_missing') {
     return 'Файл шрифта не найден на сервере. Загрузите шрифт заново';
   }
-  if (error) return `Публикация профиля не удалась (${status}): ${error}`;
+  if (error) {
+    // Server validation answers in English sentences: show only their stable class.
+    const code = globalThis.FES_BACKGROUND_DIAGNOSTICS?.serverErrorCode?.(error) || 'other';
+
+    if (['invalid_asset_descriptor', 'invalid_settings', 'invalid_request'].includes(code)) {
+      return `Сервер отклонил запрос (${status}, ${code})`;
+    }
+
+    return `Публикация профиля не удалась (${status}): ${code === 'other' ? error : code}`;
+  }
 
   return `Публикация профиля не удалась (${status})`;
 }
@@ -6090,7 +6344,11 @@ function normalizeOwnProfileLibraryItem(value) {
 function normalizeCanonicalProfileLibraryApply(value, request, faceitPlayerId) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   if (normalizeProfileLibraryItemId(value.library_item_id) !== request.library_item_id) return null;
-  const profile = normalizeCanonicalProfileLibraryProfile(value.profile, faceitPlayerId);
+  const profile = normalizeCanonicalProfileLibraryProfile(
+    value.profile,
+    faceitPlayerId,
+    request.library_item_id
+  );
 
   if (!profile || typeof value.no_op !== 'boolean') return null;
   const revision = Number(value.revision ?? profile.revision);
@@ -6105,7 +6363,11 @@ function normalizeCanonicalProfileLibraryApply(value, request, faceitPlayerId) {
   };
 }
 
-function normalizeCanonicalProfileLibraryProfile(value, faceitPlayerId) {
+function normalizeCanonicalProfileLibraryProfile(
+  value,
+  faceitPlayerId,
+  fallbackLibraryItemId = ''
+) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const profilePlayerId = cleanOptionalString(value.faceit_player_id, 128);
 
@@ -6125,6 +6387,9 @@ function normalizeCanonicalProfileLibraryProfile(value, faceitPlayerId) {
   const settings = sanitizeProfileLibraryBridgeValue(value.settings);
   const revision = Number(value.revision);
   const etag = cleanOptionalString(value.etag, 160);
+  const libraryItemId = normalizeProfileLibraryItemId(
+    value.library_item_id ?? fallbackLibraryItemId
+  );
 
   if (!assetUrl || !settings || typeof settings !== 'object' || Array.isArray(settings))
     return null;
@@ -6138,6 +6403,7 @@ function normalizeCanonicalProfileLibraryProfile(value, faceitPlayerId) {
     status: 'active',
     revision: Number.isSafeInteger(revision) && revision > 0 ? revision : null,
     etag: etag || null,
+    ...(libraryItemId ? { library_item_id: libraryItemId } : {}),
   };
 }
 
@@ -6152,6 +6418,17 @@ async function storeCanonicalProfileLibraryApply(profile, diagnostic) {
 async function storeAcceptedProfileCustomizationMutation(data, faceitPlayerId, diagnostic) {
   if (!(await storeProfileCustomizationCloudState(data, faceitPlayerId, diagnostic))) {
     throw new Error('Получен устаревший результат изменения фона; обновите профиль');
+  }
+
+  const profile = readProfileCustomizationProfile(data);
+  const activeAssetUrl = getAllowedProfileLibraryAssetUrl(
+    profile?.asset_url || profile?.asset_descriptor?.asset_url || profile?.asset_descriptor?.url
+  );
+
+  if (activeAssetUrl && (profile?.status || 'active') === 'active') {
+    await extensionApi.storage.local
+      .set({ fesRatingBackgroundSavedAt: Date.now() })
+      .catch(() => {});
   }
 
   try {

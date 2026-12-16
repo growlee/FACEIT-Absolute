@@ -297,7 +297,6 @@
       'Unable to prepare background within the size limit',
     'Изображение повреждено или не читается': 'Image is damaged or unreadable',
     'Не удалось загрузить оформление профиля': 'Unable to load profile customization',
-    'У игрока нет оформления': 'Player has no customization',
     'Загружаем оформление профиля…': 'Loading profile customization…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Wait for the connected account settings to load.',
@@ -467,5 +466,12 @@
     'Различные **мелкие улучшения**.': 'Various **minor improvements**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Fixed**: after a FACEIT site update, a black screen was shown instead of the profile background.',
+    'Поделиться стилем': 'Share style',
+    'Чтобы видеть мой фон и клан-тег в лобби': 'To see my background and clan tag in lobby',
+    'Ссылка скопирована': 'Link copied',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Small **visual** and **performance** improvements.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'You can now **share a background with friends**.',
   }),
 });

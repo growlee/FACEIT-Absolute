@@ -206,7 +206,7 @@
           });
         const result = faceitAbsoluteNamespace.pageDiagnostics
           ? faceitAbsoluteNamespace.pageDiagnostics.measure(
-              'profile-render',
+              'profile-stats',
               render,
               diagnosticOrigin
             )

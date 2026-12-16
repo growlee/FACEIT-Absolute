@@ -81,7 +81,18 @@
     surface: ['profile', 'popup', 'library'],
     page_type: ['profile', 'lobby', 'matchmaking', 'library', 'other'],
     material: ['normal', 'glass', 'none'],
-    handler: ['route-mutations', 'route-change', 'profile-render', 'scroll', 'other'],
+    // profile-render is the label (up to 3.3.1) shared by the four profile handlers below.
+    handler: [
+      'route-mutations',
+      'route-change',
+      'profile-render',
+      'profile-mount',
+      'profile-background',
+      'profile-surface-marks',
+      'profile-stats',
+      'scroll',
+      'other',
+    ],
     request_kind: ['profile', 'stats', 'encounters', 'config', 'other'],
     navigation_type: ['navigate', 'reload', 'back_forward', 'prerender', 'unknown'],
     block: ['profile', 'stats', 'encounters', 'lobby'],
@@ -260,7 +271,44 @@
     'extension_timeout',
     'extension_unavailable',
     'bridge_error',
+    'faceit_player_id_mismatch',
+    'profile_font_missing',
+    'profile_mutation_id_invalid',
+    'profile_mutation_rejected',
+    'profile_background_conversion_failed',
+    'profile_background_job_interrupted',
+    'profile_asset_duration_ms_invalid',
+    'profile_asset_invalid_data',
+    'profile_asset_keep_audio_invalid',
+    'profile_asset_mime_mismatch',
+    'profile_asset_start_ms_invalid',
+    'profile_asset_too_large',
+    'profile_asset_unsupported_type',
+    'invalid_asset_descriptor',
+    'invalid_settings',
+    'invalid_request',
   ]);
+  // Profile save validation answers with English sentences; keep only their class.
+  /** @type {Array<[RegExp, string]>} */
+  const serverErrorClasses = [
+    [/^asset_descriptor\b/, 'invalid_asset_descriptor'],
+    [
+      /^(?:settings\b|visibility\b|local profile settings\b|unsupported profile background\b|profileBackground|showOwnBackground)/,
+      'invalid_settings',
+    ],
+    [/^(?:body must\b|auth_session\b|client_id\b|faceit_player_id\b)/, 'invalid_request'],
+  ];
+
+  /**
+   * @param {unknown} value Server `error` field.
+   * @returns {string | undefined} Allowlisted code, a validation class, `other`, or nothing.
+   */
+  function serverErrorCode(value) {
+    if (typeof value !== 'string' || !value) return undefined;
+    if (serverErrors.has(value)) return value;
+
+    return serverErrorClasses.find(([pattern]) => pattern.test(value))?.[1] || 'other';
+  }
 
   /**
    * @param {Record<string, any>} value Untrusted structured fields.
@@ -308,8 +356,9 @@
       uuid.test(value.page_id.slice(5))
     )
       result.page_id = value.page_id;
-    if (serverErrors.has(value.error_code)) result.error_code = value.error_code;
-    else if (typeof value.error_code === 'string' && value.error_code) result.error_code = 'other';
+    const errorCode = serverErrorCode(value.error_code);
+
+    if (errorCode) result.error_code = errorCode;
     for (const key of ['producer_version', 'worker_version']) {
       if (typeof value[key] === 'string' && /^\d+(?:\.\d+){1,3}$/.test(value[key]))
         result[key] = value[key];
@@ -1216,6 +1265,7 @@
     automaticEvent,
     ownException,
     clean,
+    serverErrorCode,
     project,
     projectLogs,
     cleanCoverage,

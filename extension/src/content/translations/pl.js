@@ -304,7 +304,6 @@
       'Nie udało się przygotować tła w dozwolonym rozmiarze',
     'Изображение повреждено или не читается': 'Obraz jest uszkodzony lub nieczytelny',
     'Не удалось загрузить оформление профиля': 'Nie udało się wczytać wyglądu profilu',
-    'У игрока нет оформления': 'Gracz nie ma własnego wyglądu',
     'Загружаем оформление профиля…': 'Wczytywanie wyglądu profilu…',
     'Дождитесь загрузки настроек подключённого аккаунта.':
       'Poczekaj na wczytanie ustawień połączonego konta.',
@@ -473,5 +472,12 @@
     'Различные **мелкие улучшения**.': 'Różne **drobne ulepszenia**.',
     '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
       '**Naprawiono**: po aktualizacji strony FACEIT zamiast tła profilu wyświetlał się czarny ekran.',
+    'Поделиться стилем': 'Udostępnij styl',
+    'Чтобы видеть мой фон и клан-тег в лобби': 'Aby zobaczyć moje tło i tag klanu w lobby',
+    'Ссылка скопирована': 'Link skopiowany',
+    'Небольшие улучшения **визуала** и **производительности**.':
+      'Drobne ulepszenia **wyglądu** i **wydajności**.',
+    'Теперь фоном можно **поделиться с друзьями**.':
+      'Tłem można teraz **podzielić się ze znajomymi**.',
   }),
 });

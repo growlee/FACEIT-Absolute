@@ -574,4 +574,26 @@
   'Различные **мелкие улучшения**.': 'Diverse **îmbunătățiri minore**.',
   '**Исправлено**: после обновления сайта FACEIT вместо фона профиля отображался чёрный экран.':
     '**Remediat**: după o actualizare a site-ului FACEIT, în locul fundalului de profil apărea un ecran negru.',
+  'Поделиться стилем': 'Distribuie stilul',
+  'Скачать визитку профиля': 'Descarcă cardul de profil',
+  'Без доступа к сайтам визитку можно сделать только со страницы FACEIT':
+    'Fără acces la site-uri, cardul se poate crea doar de pe o pagină FACEIT',
+  'Профиль открыт — откройте расширение значком на панели ещё раз':
+    'Profil deschis — deschide extensia din pictograma din bară încă o dată',
+  'Визитка уже готовится…': 'Cardul se pregătește deja…',
+  'Профиль ещё загружается, попробуйте ещё раз': 'Profilul încă se încarcă, încearcă din nou',
+  'Откройте расширение значком на панели браузера':
+    'Deschide extensia din pictograma ei din bara browserului',
+  'Чтобы видеть мой фон и клан-тег в лобби':
+    'Pentru a-mi vedea fundalul și tag-ul de clan în lobby',
+  'Ссылка и текст для лобби скопированы': 'Linkul și mesajul pentru lobby au fost copiate',
+  'Не удалось скопировать ссылку': 'Nu s-a putut copia linkul',
+  'Готовим PNG-визитку…': 'Se creează cardul PNG…',
+  'PNG-визитка скачана и скопирована': 'Cardul PNG a fost descărcat și copiat',
+  'PNG-визитка скачана': 'Cardul PNG a fost descărcat',
+  'Не удалось создать PNG-визитку': 'Nu s-a putut crea cardul PNG',
+  'Небольшие улучшения **визуала** и **производительности**.':
+    'Mici îmbunătățiri **vizuale** și de **performanță**.',
+  'Теперь фоном можно **поделиться с друзьями**.':
+    'Acum un fundal poate fi **partajat cu prietenii**.',
 });

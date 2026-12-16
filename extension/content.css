@@ -37,10 +37,11 @@ html.fes-hide-matchmaking-missions [data-fes-matchmaking-mission='true'] {
   display: none !important;
 }
 
-/* Home (/{locale}/home): local hide toggles, class-based for every locale. */
+/* Home (/{locale}/home): local hide toggles, class-based for every locale.
+   The banner now sits in display: contents wrappers, so not a direct child. */
 html.fes-hide-home-banner
   [class*='styles__Body-sc-b3b4f312-']
-  > [class*='style__Banner-sc-87de9ff3-'],
+  [class*='style__Banner-sc-87de9ff3-'],
 html.fes-hide-home-central-block [class*='style__SocialGameFeed-sc-87de9ff3-'],
 html.fes-hide-home-blog
   [class*='style__GridContainer-sc-87de9ff3-']
@@ -2082,9 +2083,10 @@ html.fes-matchmaking-background-enabled
 }
 
 /* Side rail Play box (`1/10` under the «?» level): the played placement marks
-   (`_placementMarks > span[data-played='true']`) follow the sidebar outline colour. */
+   (`_placementMarks > span[data-played='true']`) follow the outline colour
+   (--fes-game-badge-fill: the background's outline, else the navigation accent). */
 html.fes-navigation-accents-enabled [class*='_placementMarks'] > [data-played='true'] {
-  background-color: var(--fes-navigation-accent) !important;
+  background-color: var(--fes-game-badge-fill, var(--fes-navigation-accent)) !important;
 }
 
 /* Queue cards: the lime premium benefit stars follow the accent (one currentColor
@@ -3871,7 +3873,16 @@ html.fes-profile-background-enabled [data-fes-profile-background-avatar-actions=
 html.fes-profile-background-enabled [data-fes-profile-background-avatar-actions='true'] > button,
 html.fes-profile-background-enabled
   [data-fes-profile-background-avatar-actions='true']
-  > [data-fes-profile-background-own-upload='true'] {
+  > [data-fes-profile-background-own-upload='true'],
+html.fes-profile-background-enabled
+  [data-fes-profile-background-avatar-actions='true']
+  > [data-fes-profile-library-button='true'],
+html.fes-profile-background-enabled
+  [data-fes-profile-background-avatar-actions='true']
+  > [data-fes-profile-share-button='true'],
+html.fes-profile-background-enabled
+  [data-fes-profile-background-avatar-actions='true']
+  > [data-fes-profile-card-button='true'] {
   --fes-profile-material-surface: none;
   border-color: transparent !important;
   background: transparent !important;
@@ -4210,6 +4221,12 @@ html.fes-profile-background-enabled.profile-background-hide-profile-buttons
   [data-fes-profile-background-avatar-actions='true'],
 html.fes-profile-background-enabled.profile-background-hide-profile-buttons
   [data-fes-profile-background-own-upload='true'],
+html.fes-profile-background-enabled.profile-background-hide-profile-buttons
+  [data-fes-profile-library-button='true'],
+html.fes-profile-background-enabled.profile-background-hide-profile-buttons
+  [data-fes-profile-share-button='true'],
+html.fes-profile-background-enabled.profile-background-hide-profile-buttons
+  [data-fes-profile-card-button='true'],
 /* Description: member-since / bio / flag / socials + hairline under them. */
 html.fes-profile-background-enabled.profile-background-hide-profile-description
   [data-fes-profile-background-description='true'],
@@ -5000,6 +5017,20 @@ html.fes-profile-background-enabled [data-fes-profile-background-layer='true'] [
   ) !important;
 }
 
+/* They are drawn like the outline: its width (the horizontal ones' height) and, while
+   glowing, the short row halo. */
+html.fes-profile-background-enabled
+  [data-fes-profile-background-layer='true']
+  [class*='_divider'][class*='_horizontal'] {
+  block-size: var(--fes-profile-background-outline-width, 1px) !important;
+}
+
+html.fes-profile-outline-glow.fes-profile-background-enabled
+  [data-fes-profile-background-layer='true']
+  [class*='_divider'] {
+  box-shadow: var(--fes-profile-background-outline-glow-row-outer, 0 0 #0000) !important;
+}
+
 /* Links in the sidebar profile text (bio link) follow the outline accent; icon links
    such as Steam keep their native grey. */
 html.fes-profile-background-enabled
@@ -5321,8 +5352,9 @@ html.fes-navigation-accents-enabled:not(
 }
 
 /* The 2026-12 navigation card ([class*='styles__Shell-sc-'] > * > aside) replaced both rails.
-   Its glyph icons and the line above its footer follow the same accent rules; the item labels
-   keep FACEIT's colour, which stays readable on every accent. */
+   Its glyph icons (the FACEIT logo included) take the outline colour (--fes-game-badge-fill:
+   the background's outline, else the navigation accent), not the own text colour; the item
+   labels keep FACEIT's colour, which stays readable on every accent. */
 html.fes-profile-text-color-enabled:not(.fes-profile-text-color-scoped)
   :is(
     [class*='styles__Shell-sc-'],
@@ -5352,7 +5384,20 @@ html.fes-navigation-accents-enabled
       )
       *
   ) {
-  color: var(--fes-navigation-accent, #ffffff) !important;
+  color: var(--fes-game-badge-fill, var(--fes-navigation-accent, #ffffff)) !important;
+}
+
+/* The logo's hover, press and focus plates (the home-logo rules below) paint from the
+   navigation accent; inside the card that accent is the outline colour too. */
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  a[href$='/home'] {
+  --fes-navigation-accent: var(--fes-game-badge-fill, #ffffff);
 }
 
 html.fes-navigation-accents-enabled
@@ -5363,13 +5408,14 @@ html.fes-navigation-accents-enabled
   > *
   > aside
   > [class*='_footer'] {
-  border-block-start-color: var(--fes-navigation-accent) !important;
+  border-block-start-color: var(--fes-game-badge-fill, var(--fes-navigation-accent)) !important;
 }
 
 /* The card's own colour marks take the outline colour (--fes-game-badge-fill: the background
-   outline colour with a background, else the accent): the selected item's bar, the club list
-   divider and rings, FACEIT Points, the presence dot, the verification and Premium badges and
-   the game button. The orange Beta label beside a Play mode is dropped. */
+   outline colour with a background, else the accent): the selected item's bar, the card's
+   dividers (under Play, above the footer, under Clubs), the club rings, the played placement
+   marks, FACEIT Points, the presence dot, the verification badge and the game button. The
+   orange Beta label beside a Play mode is dropped. */
 html.fes-navigation-accents-enabled
   :is(
     [class*='styles__Shell-sc-'],
@@ -5406,6 +5452,336 @@ html.fes-navigation-accents-enabled
   background-color: var(--fes-game-badge-fill) !important;
 }
 
+/* The Play group's 0.5px grey line under its header takes the same 1px outline-coloured
+   line as the Clubs header. */
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_groupHeader']::after {
+  block-size: 1px !important;
+  background-color: var(--fes-game-badge-fill) !important;
+}
+
+/* With a background the card's ring is the page's outline (width, colour, opacity) instead
+   of FACEIT's 1px rgb(36, 36, 36) border on aside::after. That border is removed, not made
+   transparent: the inset ring is drawn inside it, so a transparent border left a 1px
+   see-through gap between the ring and the outer halo. The aside clips its content, so
+   the outer halo is cast by the aside and the inner one by the ::after ring above the
+   content. Its dividers glow with the short row halo; the footer's border-top line gets its
+   halo from a ::before laid over it. */
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside {
+  box-shadow: var(--fes-profile-background-outline-glow-outer, 0 0 #0000) !important;
+}
+
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside::after {
+  border-width: 0 !important;
+  box-shadow:
+    inset 0 0 0 var(--fes-profile-background-outline-width, 1px)
+      rgba(
+        var(--fes-profile-background-outline-rgb, 255, 255, 255),
+        var(--fes-profile-background-outline-opacity, 0.28)
+      ),
+    var(--fes-profile-background-outline-glow-inner, inset 0 0 #0000) !important;
+}
+
+/* With a background the card's dividers (under Play, under the Clubs header, above the
+   footer) are drawn like the outline too: its width and opacity instead of a solid 1px
+   line. The footer's halo carrier (::before, below) follows the line's width. */
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_groupHeader']::after,
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_content']
+  [class*='_header']::after {
+  block-size: var(--fes-profile-background-outline-width, 1px) !important;
+  background-color: rgba(
+    var(--fes-profile-background-outline-rgb, 255, 255, 255),
+    var(--fes-profile-background-outline-opacity, 0.28)
+  ) !important;
+}
+
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer'] {
+  border-block-start-width: var(--fes-profile-background-outline-width, 1px) !important;
+  border-block-start-color: rgba(
+    var(--fes-profile-background-outline-rgb, 255, 255, 255),
+    var(--fes-profile-background-outline-opacity, 0.28)
+  ) !important;
+}
+
+html.fes-profile-outline-glow.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer']::before {
+  inset-block-start: calc(-1 * var(--fes-profile-background-outline-width, 1px)) !important;
+  block-size: var(--fes-profile-background-outline-width, 1px) !important;
+}
+
+/* The "Team / Find teammates" block keeps FACEIT's fixed rgba(6, 6, 6, 0.4) plate; with a
+   background it is an inner block, filled with the inner-block colour and opacity. */
+html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled)
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_box']:has(> a[href*='/find-team']) {
+  --fes-profile-material-surface: card;
+  background: rgba(
+    var(--fes-profile-background-card-rgb, 21, 21, 21),
+    var(--fes-profile-background-card-opacity, 0.92)
+  ) !important;
+}
+
+/* The Team block's 1px 5% white border and its "+" circle's 1px rgb(6, 6, 6) border take the
+   outline too: the block the Shop row's ring below, the circle the club rings' outline colour
+   and short halo. The halos stay short: the scrolling card content clips its sides. */
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_box']:has(> a[href*='/find-team']) {
+  border-color: rgba(
+    var(--fes-profile-background-outline-rgb, 255, 255, 255),
+    var(
+      --fes-profile-background-outline-edge-opacity,
+      var(--fes-profile-background-outline-opacity, 0.28)
+    )
+  ) !important;
+  box-shadow:
+    inset 0 0 0 max(0px, calc(var(--fes-profile-background-outline-width, 1px) - 1px))
+      rgba(
+        var(--fes-profile-background-outline-rgb, 255, 255, 255),
+        var(--fes-profile-background-outline-opacity, 0.28)
+      ),
+    var(--fes-profile-background-outline-glow-row, 0 0 #0000) !important;
+}
+
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_box']:has(> a[href*='/find-team'])
+  > a
+  > span[class*='_icon'] {
+  border-color: var(--fes-game-badge-fill) !important;
+}
+
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_box']:has(> a[href*='/find-team'])
+  > a
+  > span[class*='_icon'] {
+  box-shadow: var(--fes-profile-background-outline-glow-row-outer, 0 0 #0000) !important;
+}
+
+/* The card's upper blocks (Friends, the Play group, Stats, Missions) keep FACEIT's 5-6% white
+   plates and the Play group a 5% white inset line. With a background they are inner blocks
+   like the Team block: the inner-block fill (a little stronger on hover and focus) and the
+   outline ring with the short halo, drawn inset as they have no border. */
+html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled)
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_content']
+  :is([class*='_item'][class*='_surface'], [class*='_panel'][class*='_playBox']):not(
+    [role='menu'] *
+  ) {
+  --fes-profile-material-surface: card;
+  background: rgba(
+    var(--fes-profile-background-card-rgb, 21, 21, 21),
+    var(--fes-profile-background-card-opacity, 0.92)
+  ) !important;
+  box-shadow:
+    inset 0 0 0 var(--fes-profile-background-outline-width, 1px)
+      rgba(
+        var(--fes-profile-background-outline-rgb, 255, 255, 255),
+        var(--fes-profile-background-outline-opacity, 0.28)
+      ),
+    var(--fes-profile-background-outline-glow-row, 0 0 #0000) !important;
+}
+
+html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled)
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_content']
+  [class*='_item'][class*='_surface']:is(:hover, :focus-visible):not([role='menu'] *) {
+  background: rgba(
+    var(--fes-profile-background-card-rgb, 21, 21, 21),
+    min(1, calc(var(--fes-profile-background-card-opacity, 0.92) + 0.08))
+  ) !important;
+}
+
+/* The Shop row's 1px rgb(12, 12, 12) border becomes the ring's outer pixel (as on the party
+   slots), with the short row halo: the account row sits right under it. */
+html.fes-navigation-accents-enabled:is(
+    .fes-profile-background-enabled,
+    .fes-matchmaking-background-enabled,
+    .fes-lobby-background-enabled
+  )
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer']
+  [class*='_panel'][class*='_rewardsBox'] {
+  border-color: rgba(
+    var(--fes-profile-background-outline-rgb, 255, 255, 255),
+    var(
+      --fes-profile-background-outline-edge-opacity,
+      var(--fes-profile-background-outline-opacity, 0.28)
+    )
+  ) !important;
+  box-shadow:
+    inset 0 0 0 max(0px, calc(var(--fes-profile-background-outline-width, 1px) - 1px))
+      rgba(
+        var(--fes-profile-background-outline-rgb, 255, 255, 255),
+        var(--fes-profile-background-outline-opacity, 0.28)
+      ),
+    var(--fes-profile-background-outline-glow-row, 0 0 #0000) !important;
+}
+
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_groupHeader']::after,
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_content']
+  [class*='_header']::after,
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer']::before {
+  box-shadow: var(--fes-profile-background-outline-glow-row-outer, 0 0 #0000) !important;
+}
+
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer'] {
+  position: relative;
+}
+
+html.fes-profile-outline-glow.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  > [class*='_footer']::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: -1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+
 html.fes-navigation-accents-enabled
   :is(
     [class*='styles__Shell-sc-'],
@@ -5426,20 +5802,39 @@ html.fes-navigation-accents-enabled
   )
   > *
   > aside
-  :is(
-    [class*='_balance'] svg,
-    [class*='_verifiedBadge'],
-    [class*='_verifiedBadge'] *,
-    [class*='_upgradeLabel'],
-    [class*='_upgradeBadge'],
-    [class*='_upgradeBadge'] *
-  ) {
+  :is([class*='_balance'] svg, [class*='_verifiedBadge'], [class*='_verifiedBadge'] *) {
   --svg-use-color-primary: var(--fes-game-badge-fill);
   color: var(--fes-game-badge-fill) !important;
 }
 
-/* FACEIT tints the expanded Premium button (hover, focus, and always on /home) with its lime
-   premium colour; the tint follows the outline colour like the label and star. */
+/* The Upgrade button (label and star) is shown only without an active Premium; it stays
+   grey so an inactive Premium never reads as an owned one. FACEIT's lime hover tint
+   (hover, focus, and always on /home) turns neutral with it. */
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_upgradeAction'] {
+  --svg-use-color-primary: #8f8f8f;
+  color: #8f8f8f !important;
+}
+
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_upgradeAction']
+  :is([class*='_upgradeLabel'], [class*='_upgradeBadge'], [class*='_upgradeBadge'] *) {
+  --svg-use-color-primary: #8f8f8f;
+  color: #8f8f8f !important;
+}
+
 html.fes-navigation-accents-enabled
   :is(
     [class*='styles__Shell-sc-'],
@@ -5448,7 +5843,7 @@ html.fes-navigation-accents-enabled
   > *
   > aside
   [class*='_upgradeAction']:is(:hover, :focus-visible, [class*='_upgradeActionExpanded']) {
-  background: color-mix(in srgb, var(--fes-game-badge-fill) 6%, transparent) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
 }
 
 html.fes-navigation-accents-enabled
@@ -6449,6 +6844,18 @@ html.fes-profile-background-enabled
   фон/текст/hover полностью ведёт базовый класс .fes-profile-background-
   upload-button (прозрачный + hover 8% белого). Здесь — ТОЛЬКО геометрия
   строки, чтобы не перебивать hover базового класса. */
+  flex-basis: 100% !important;
+  width: 100% !important;
+  height: 32px !important;
+  flex-grow: 1 !important;
+}
+
+html.fes-profile-background-enabled
+  [data-fes-profile-background-avatar-actions='true'][data-fes-profile-background-actions-inline='true']
+  > [data-fes-profile-share-button='true'],
+html.fes-profile-background-enabled
+  [data-fes-profile-background-avatar-actions='true'][data-fes-profile-background-actions-inline='true']
+  > [data-fes-profile-card-button='true'] {
   flex-basis: 100% !important;
   width: 100% !important;
   height: 32px !important;
@@ -9399,4 +9806,14 @@ html.fes-profile-material-glass .fes-patch-toast {
   .fes-veto-toast {
     animation: none;
   }
+}
+
+/* The popup's PNG profile card is a tab screenshot: our page buttons stay out of it. */
+html.fes-profile-card-capture
+  :is(
+    [data-fes-profile-background-own-upload='true'],
+    [data-fes-profile-library-button='true'],
+    [data-fes-profile-share-button='true']
+  ) {
+  visibility: hidden !important;
 }
