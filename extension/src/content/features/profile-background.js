@@ -205,10 +205,15 @@
   const DEFAULT_MATCH_HISTORY_RESULT_OUTLINES = true;
   const LAYER_ATTRIBUTE = 'data-fes-profile-background-layer';
   const WRAPPER_ATTRIBUTE = 'data-fes-profile-background-wrapper';
+  // The classes isNativeProfileBackgroundWrapper accepts.
+  const NATIVE_PROFILE_WRAPPER_SELECTOR =
+    '[class*="CardStack-sc-c712ebfd"], [class*="Container-sc-c3bc981d"], [class*="Container-sc-2780f5b3"]';
   const CARD_ATTRIBUTE = 'data-fes-profile-background-card';
   const AVATAR_CARD_ATTRIBUTE = 'data-fes-profile-background-avatar-card';
   const PROFILE_CARD_EXTRA_ATTRIBUTE = 'data-fes-profile-background-profile-card-extra';
   const AVATAR_ACTIONS_ATTRIBUTE = 'data-fes-profile-background-avatar-actions';
+  // Outside data-fes-*: auto blocks treat that prefix as an extension-owned surface.
+  const AVATAR_SHELL_ATTRIBUTE = 'data-faceit-avatar-shell';
   const FOREIGN_ACTIONS_ATTRIBUTE = 'data-fes-profile-background-foreign-actions';
   const PROFILE_DESCRIPTION_ATTRIBUTE = 'data-fes-profile-background-description';
   const RECENT_ACTIVITY_ATTRIBUTE = 'data-fes-profile-background-recent-activity';
@@ -1373,8 +1378,27 @@
 
       return;
     }
-    if (
+    const rootClasses = [CLASS_NAME, IMAGE_CLASS_NAME];
+    // Before the checks below read layout, like the nodes: see addProfileBackgroundRootClasses.
+    const addedRootClasses = addProfileBackgroundRootClasses(rootClasses);
+    // An image that arrives before any backdrop finds the marks of the shell pass:
+    // add the nodes and keep the marks. Blocks may have mounted since that pass, so
+    // here an open gap or an unmarked block always means a full pass, settled or not.
+    const fromShell =
       !forceProfileSurfaceScan &&
+      !document.querySelector(`[${BACKDROP_ATTRIBUTE}]`) &&
+      hasMarkedProfileBackgroundShell(nickname);
+
+    if (fromShell) insertProfileBackgroundNodes(lastProfileLayer);
+    const canReuseShell =
+      fromShell &&
+      isVisibleElement(lastProfileLayer) &&
+      !hasCriticalReusableProfileBackgroundMarkerGap(lastProfileLayer) &&
+      !hasUnmarkedCurrentSeasonCard(lastProfileLayer) &&
+      !hasUnmarkedNativeProfileWrapper(lastProfileLayer);
+    const canReuseLayer =
+      !forceProfileSurfaceScan &&
+      !fromShell &&
       hasReusableProfileBackgroundLayer(nickname) &&
       // Критичных маркеров нет (аватар-карточка и т.п.) — ремонт бессмыслен:
       // он не умеет ставить их с нуля на догидратированном DOM. Падаем в
@@ -1384,13 +1408,18 @@
       !(
         lastProfileLayer !== staleSeasonCardSettledLayer &&
         hasUnmarkedCurrentSeasonCard(lastProfileLayer)
-      )
-    ) {
+      );
+
+    if (canReuseShell || canReuseLayer) {
       if (typeof resetMissingLayerRetry === 'function') resetMissingLayerRetry();
       const repaired = repairReusableProfileBackgroundMarkers(lastProfileLayer);
 
+      // Tabs that mounted after the shell pass: the repair does not look for them.
+      if (canReuseShell) {
+        markPassiveProfileChromeSurfaces(lastProfileLayer);
+        markActiveProfilePrimaryTab(lastProfileLayer);
+      }
       scheduleUnresolvedProfileMarkerGapRetry();
-      document.documentElement.classList.add(CLASS_NAME, IMAGE_CLASS_NAME);
       if (!repaired) ensureOwnProfileBackgroundUploadButton(routeMode, nickname);
       scheduleMatchLinkResultMarkPass(true);
 
@@ -1400,16 +1429,21 @@
 
     if (layer) {
       if (typeof resetMissingLayerRetry === 'function') resetMissingLayerRetry();
-      markProfileBackgroundLayers(layer, [CLASS_NAME, IMAGE_CLASS_NAME], () => {
-        ensureProfileBackgroundBackdrop(layer);
-        lastProfileLayer = layer;
-        lastProfileNickname = nickname;
-        noteProfileMarkerGapAfterFullPass(layer);
-        // A full pass marks every hydrated season card; if one stays unmarked,
-        // do not let it force another full pass on this layer.
-        staleSeasonCardSettledLayer = hasUnmarkedCurrentSeasonCard(layer) ? layer : null;
-        scheduleMatchLinkResultMarkPass(true);
-      });
+      markProfileBackgroundLayers(
+        layer,
+        rootClasses,
+        () => {
+          lastProfileLayer = layer;
+          lastProfileNickname = nickname;
+          noteProfileMarkerGapAfterFullPass(layer);
+          // A full pass marks every hydrated season card; if one stays unmarked,
+          // do not let it force another full pass on this layer.
+          staleSeasonCardSettledLayer = hasUnmarkedCurrentSeasonCard(layer) ? layer : null;
+          scheduleMatchLinkResultMarkPass(true);
+        },
+        addedRootClasses,
+        insertProfileBackgroundNodes
+      );
     } else {
       recordProfileBackgroundRenderState('profile-layer-missing');
       if (typeof scheduleMissingLayerRetry === 'function' && missingLayerRetryCount < 3) {
@@ -1652,6 +1686,8 @@
 
       return;
     }
+    const rootClasses = [CLASS_NAME];
+    const addedRootClasses = addProfileBackgroundRootClasses(rootClasses);
     const layer = findProfileBackgroundLayer();
 
     if (!layer) {
@@ -1661,14 +1697,19 @@
 
       return;
     }
-    markProfileBackgroundLayers(layer, [CLASS_NAME], () => {
-      lastProfileLayer = layer;
-      lastProfileNickname = nickname;
-      noteProfileMarkerGapAfterFullPass(layer);
-      staleSeasonCardSettledLayer = hasUnmarkedCurrentSeasonCard(layer) ? layer : null;
-      noBackgroundShellRetryCount = 0;
-      afterShell?.();
-    });
+    markProfileBackgroundLayers(
+      layer,
+      rootClasses,
+      () => {
+        lastProfileLayer = layer;
+        lastProfileNickname = nickname;
+        noteProfileMarkerGapAfterFullPass(layer);
+        staleSeasonCardSettledLayer = hasUnmarkedCurrentSeasonCard(layer) ? layer : null;
+        noBackgroundShellRetryCount = 0;
+        afterShell?.();
+      },
+      addedRootClasses
+    );
   }
 
   function clearProfileBackgroundState(options = {}) {
@@ -2245,7 +2286,14 @@
     recordOwnProfileActionsHostDiagnostic();
     const libraryButton = document.querySelector(`[${OWN_LIBRARY_BUTTON_ATTRIBUTE}]`);
     const shareButton = document.querySelector(`[${OWN_SHARE_BUTTON_ATTRIBUTE}]`);
+    const layer =
+      document.querySelector(`[${LAYER_ATTRIBUTE}='true']`) ||
+      uploadHost.closest(`[${LAYER_ATTRIBUTE}='true']`) ||
+      null;
 
+    // Actions/host may appear only after ownership is confirmed — finish sidebar marks now.
+    // The history card is measured before the buttons go in: an insert restyles the page.
+    if (layer instanceof HTMLElement) forceMarkGameHistorySurfaces(layer);
     if (button.parentElement !== uploadHost) uploadHost.append(button);
     if (libraryButton && libraryButton.parentElement !== uploadHost) {
       uploadHost.append(libraryButton);
@@ -2254,17 +2302,7 @@
       uploadHost.append(shareButton);
     }
     setProfileBackgroundAttribute(uploadHost, INLINE_ACTIONS_ATTRIBUTE);
-
-    // Actions/host may appear only after ownership is confirmed — finish sidebar marks now.
-    const layer =
-      document.querySelector(`[${LAYER_ATTRIBUTE}='true']`) ||
-      uploadHost.closest(`[${LAYER_ATTRIBUTE}='true']`) ||
-      null;
-
-    if (layer instanceof HTMLElement) {
-      forceMarkGameHistorySurfaces(layer);
-      forceMarkAvatarCardFromActions(layer);
-    }
+    if (layer instanceof HTMLElement) forceMarkAvatarCardFromActions(layer);
   }
 
   let ownProfileUploadRetryTimer = null;
@@ -5037,6 +5075,8 @@
   function applyFullscreenProfileBackground(nickname, forceMarkerRepair = false) {
     // Same single history classification as the light path, before the layer is chosen.
     if (isProfileHistoryRoute(location.pathname)) ensureHistoryProfileClassified();
+    // Before the lookup reads layout, see addProfileBackgroundRootClasses.
+    addProfileBackgroundRootClasses([CLASS_NAME, IMAGE_CLASS_NAME]);
     // Реюз слоя только без критичных пробелов: на медленной холодной загрузке
     // первый find может вернуть PrimaryContent (аватар-сайдбар вне него и ещё
     // не смонтирован) — с pinned-слоем аватар не размечается никогда. При
@@ -5047,7 +5087,6 @@
         ? reusableLayer
         : null) || findProfileBackgroundLayer();
 
-    document.documentElement.classList.add(CLASS_NAME, IMAGE_CLASS_NAME);
     clearStaleProfileBackgroundLayers(markerLayer);
     if (!markerLayer) {
       ensureFullscreenProfileBackgroundBackdrop();
@@ -5475,7 +5514,7 @@
     historyMatchGlassDirty ||= changed > 0;
     if (!historyMatchMarkRows && historyMatchGlassDirty) {
       historyMatchGlassDirty = false;
-      applyLocalProfileGlass();
+      applyMeasuredProfileGlass();
     }
 
     return changed;
@@ -5509,16 +5548,20 @@
     return changed;
   }
 
-  function hasReusableProfileBackgroundShell(nickname) {
+  // Reads no layout, so a caller can still write before its first read.
+  function hasMarkedProfileBackgroundShell(nickname) {
     const layer = findReusableProfileBackgroundLayer(nickname);
 
     return Boolean(
       layer &&
       lastProfileNickname === nickname &&
       layer.getAttribute(LAYER_ATTRIBUTE) === 'true' &&
-      isVisibleElement(layer) &&
       hasReusableProfileBackgroundMarkers(layer)
     );
+  }
+
+  function hasReusableProfileBackgroundShell(nickname) {
+    return hasMarkedProfileBackgroundShell(nickname) && isVisibleElement(lastProfileLayer);
   }
 
   function hasReusableProfileBackgroundLayer(nickname) {
@@ -6464,47 +6507,68 @@
     );
   }
 
-  function queueProfileBackgroundPresentationApply() {
+  function canPresentProfileBackground() {
+    return (
+      profileBackgroundExtensionEnabled && !globalThis.FACEIT_ABSOLUTE?.matchPowerSaving?.isActive()
+    );
+  }
+
+  function queueProfileBackgroundPresentationApply(withEffects = true) {
     clearTimeout(profileBackgroundPresentationTimer);
     profileBackgroundPresentationTimer = null;
-    if (
-      !profileBackgroundExtensionEnabled ||
-      globalThis.FACEIT_ABSOLUTE?.matchPowerSaving?.isActive()
-    )
-      return;
+    if (!canPresentProfileBackground()) return;
     profileBackgroundPresentationTimer = setTimeout(() => {
       profileBackgroundPresentationTimer = null;
-      if (
-        !profileBackgroundExtensionEnabled ||
-        globalThis.FACEIT_ABSOLUTE?.matchPowerSaving?.isActive()
-      )
-        return;
-      const source = resolveActiveProfileBackgroundSource();
-      const host = isProfileBackgroundFullscreenActive()
-        ? document.querySelector(`[${FULLSCREEN_BACKDROP_ATTRIBUTE}='true']`)
-        : document.querySelector(`[${BACKDROP_ATTRIBUTE}='true']`);
-
-      if (
-        !host &&
-        typeof missingLayerRetryTimer !== 'undefined' &&
-        missingLayerRetryTimer !== null
-      ) {
+      if (!canPresentProfileBackground()) return;
+      const present = () => {
+        if (withEffects) applyProfileBackgroundEffects();
         applyLocalProfileGlass();
+      };
 
-        return;
+      if (faceitAbsoluteNamespace.pageDiagnostics) {
+        faceitAbsoluteNamespace.pageDiagnostics.measureSlow('other', present);
+      } else {
+        present();
       }
-      const settings = source.presentation?.premiumActive
-        ? source.settings
-        : { ...source.settings, [EFFECT_STORAGE_KEY]: 'none', [PARALLAX_STORAGE_KEY]: false };
-
-      faceitAbsoluteNamespace.profileBackgroundEffects?.apply({
-        host,
-        settings,
-        presentation: source.presentation,
-        motionDisabled: profileBackgroundMotionDisabled,
-      });
-      applyLocalProfileGlass();
     }, 0);
+  }
+
+  function applyProfileBackgroundEffects() {
+    const source = resolveActiveProfileBackgroundSource();
+    const host = isProfileBackgroundFullscreenActive()
+      ? document.querySelector(`[${FULLSCREEN_BACKDROP_ATTRIBUTE}='true']`)
+      : document.querySelector(`[${BACKDROP_ATTRIBUTE}='true']`);
+
+    if (!host && typeof missingLayerRetryTimer !== 'undefined' && missingLayerRetryTimer !== null) {
+      return;
+    }
+    const settings = source.presentation?.premiumActive
+      ? source.settings
+      : { ...source.settings, [EFFECT_STORAGE_KEY]: 'none', [PARALLAX_STORAGE_KEY]: false };
+
+    faceitAbsoluteNamespace.profileBackgroundEffects?.apply({
+      host,
+      settings,
+      presentation: source.presentation,
+      motionDisabled: profileBackgroundMotionDisabled,
+    });
+  }
+
+  // Inserting the backdrop or the effects restyles the whole page. Done before the marking
+  // tail, whose reads need a restyle anyway, both share that one. The glass reads the
+  // finished marks, so it stays queued.
+  function insertProfileBackgroundNodes(layer) {
+    ensureProfileBackgroundBackdrop(layer);
+    if (profileBackgroundPresentationTimer === null || !canPresentProfileBackground()) return;
+    queueProfileBackgroundPresentationApply(false);
+    try {
+      applyProfileBackgroundEffects();
+    } catch (error) {
+      // Still reported, but a failed effect must not cost the page its marks.
+      setTimeout(() => {
+        throw error;
+      }, 0);
+    }
   }
 
   function isProfileGlassScrollbarMutation(mutation) {
@@ -6530,8 +6594,16 @@
     // Keep late glass surfaces eligible on routes that skip full background applies.
     mutationGlassTimer = setTimeout(() => {
       mutationGlassTimer = null;
-      applyLocalProfileGlass();
+      applyMeasuredProfileGlass();
     }, 100);
+  }
+
+  function applyMeasuredProfileGlass() {
+    if (faceitAbsoluteNamespace.pageDiagnostics) {
+      faceitAbsoluteNamespace.pageDiagnostics.measureSlow('profile-glass', applyLocalProfileGlass);
+    } else {
+      applyLocalProfileGlass();
+    }
   }
 
   function applyLocalProfileGlass() {
@@ -8250,8 +8322,8 @@
     let ink = fillLuminance > 0.179 ? '#060606' : '#ffffff';
 
     if (text && ratio >= GAME_BADGE_MIN_CONTRAST) ink = `rgb(${text.map(Math.round).join(', ')})`;
-    if (document.documentElement.style.getPropertyValue('--fes-game-badge-ink') !== ink)
-      document.documentElement.style.setProperty('--fes-game-badge-ink', ink);
+    // Only the filter reads the ink: on the root the write would restyle the whole page.
+    filter.parentElement.style.setProperty('--fes-game-badge-ink', ink);
   }
 
   function scheduleGameBadgeInk() {
@@ -8971,6 +9043,28 @@
     if (element.hasAttribute(attribute)) element.removeAttribute(attribute);
   }
 
+  // FACEIT's CardContent around the portrait card or its buttons loses its frame. The
+  // shell gets its own mark: a :has() test on the marks inside it made Chromium restyle
+  // the whole page each time one of them was written.
+  function syncAvatarShellMarks() {
+    const shells = new Set();
+
+    for (const element of document.querySelectorAll(
+      `[${AVATAR_CARD_ATTRIBUTE}='true'], [${AVATAR_ACTIONS_ATTRIBUTE}='true']`
+    )) {
+      let parent = element.parentElement?.closest("[class*='CardContent']");
+
+      while (parent) {
+        shells.add(parent);
+        parent = parent.parentElement?.closest("[class*='CardContent']");
+      }
+    }
+    for (const shell of document.querySelectorAll(`[${AVATAR_SHELL_ATTRIBUTE}]`)) {
+      if (!shells.has(shell)) shell.removeAttribute(AVATAR_SHELL_ATTRIBUTE);
+    }
+    for (const shell of shells) setProfileBackgroundAttribute(shell, AVATAR_SHELL_ATTRIBUTE);
+  }
+
   function getProfileMarksSelector() {
     return `[${LAYER_ATTRIBUTE}], [${WRAPPER_ATTRIBUTE}], [${CARD_ATTRIBUTE}], [${AVATAR_CARD_ATTRIBUTE}], [${PROFILE_CARD_EXTRA_ATTRIBUTE}], [${AVATAR_ACTIONS_ATTRIBUTE}], [${FOREIGN_ACTIONS_ATTRIBUTE}], [${PROFILE_DESCRIPTION_ATTRIBUTE}], [${RECENT_ACTIVITY_ATTRIBUTE}], [${RECENT_ACTIVITY_CELL_ATTRIBUTE}], [${RECENT_ACTIVITY_CALENDAR_ATTRIBUTE}], [${RECENT_ACTIVITY_FOOTER_ATTRIBUTE}], [${GAME_HISTORY_ATTRIBUTE}], [${SIDEBAR_DIVIDER_ATTRIBUTE}], [${GUEST_BOOK_ATTRIBUTE}], [${BEST_MOMENTS_ATTRIBUTE}], [${RECENT_MATCHES_ATTRIBUTE}], [${SEASON_STRIP_ATTRIBUTE}], [${SEASON_CHROME_ATTRIBUTE}], [${SEASON_RECAP_ATTRIBUTE}], [${TEAM_SECTION_ATTRIBUTE}], [${TEAM_CARD_ATTRIBUTE}], [${CHROME_ATTRIBUTE}], [${PROFILE_ELO_AREA_GRADIENT_ATTRIBUTE}], [${PRIMARY_PROFILE_TAB_ACTIVE_ATTRIBUTE}], [${MATCH_HISTORY_RESULT_ATTRIBUTE}], [${MATCH_HISTORY_HEADER_ATTRIBUTE}]`;
   }
@@ -9023,6 +9117,7 @@
       }
       removeProfileBackgroundAttribute(element, MATCH_HISTORY_HEADER_ATTRIBUTE);
     });
+    syncAvatarShellMarks();
   }
 
   function finishProfileMarkingPassCells(confirmed) {
@@ -9037,24 +9132,39 @@
     pendingProfileMarkingTail = null;
   }
 
+  // The layer lookup and the surface selection both read layout, so the root classes go on
+  // before the first of them: adding them in between restyled the whole page twice.
+  // Returns the classes a deferred pass has to take off again.
+  function addProfileBackgroundRootClasses(names) {
+    const { classList } = document.documentElement;
+    const added = names.filter((name) => !classList.contains(name));
+
+    classList.add(...names);
+
+    return added;
+  }
+
   // A full pass must stay one task once the page shows our marks: its selection
   // reads clean (unmarked) styles, so a frame painted between clearing and
   // re-marking would flash native surfaces. On a cold page (no profile marks
   // yet) a pass whose selection already used its budget leaves the DOM as it
   // found it and writes every mark, then runs `afterPass`, in the next task:
   // no frame shows a partial pass, and the marks end up the same.
-  function markProfileBackgroundLayers(layer, rootClasses = [], afterPass = null) {
+  function markProfileBackgroundLayers(
+    layer,
+    rootClasses = [],
+    afterPass = null,
+    addedRootClasses = [],
+    beforeTail = null
+  ) {
     cancelPendingProfileMarkingTail();
     const now = () => globalThis.performance?.now?.() ?? Date.now();
     const startedAt = now();
     const rootClassList = document.documentElement.classList;
-    const addedRootClasses = rootClasses.filter((name) => !rootClassList.contains(name));
     const canDefer =
       typeof afterPass === 'function' && !document.querySelector(getProfileMarksSelector());
     let deferred = false;
 
-    // The selection reads styles under the root classes, as it always has.
-    if (rootClasses.length) rootClassList.add(...rootClasses);
     isApplyingProfileBackground = true;
     const outerPassCells = profileMarkingPassCells;
     const passCells = new Set();
@@ -9072,19 +9182,20 @@
         if (deferred) {
           layer.removeAttribute(LAYER_ATTRIBUTE);
           if (addedRootClasses.length) rootClassList.remove(...addedRootClasses);
-          // Presentation looks up the backdrop `afterPass` creates: run it after.
+          // Presentation looks up the backdrop `beforeTail` creates: run it after.
           const presentationQueued = profileBackgroundPresentationTimer !== null;
 
           clearTimeout(profileBackgroundPresentationTimer);
           profileBackgroundPresentationTimer = null;
-          deferProfileMarkingTail(layer, selection, rootClasses, () => {
-            afterPass();
+          deferProfileMarkingTail(layer, selection, rootClasses, afterPass, () => {
             if (presentationQueued) queueProfileBackgroundPresentationApply();
+            beforeTail?.(layer);
           });
 
           return;
         }
         if (canDefer) writeOpaqueSurfaceMarks(selection);
+        beforeTail?.(layer);
         markOpaqueSurfacesTail(layer);
       });
       if (!deferred) finishProfileMarkingPass(layer);
@@ -9111,7 +9222,7 @@
     }
   }
 
-  function deferProfileMarkingTail(layer, selection, rootClasses, afterPass) {
+  function deferProfileMarkingTail(layer, selection, rootClasses, afterPass, beforeTail) {
     const tail = { timer: null, pathname: location.pathname };
 
     pendingProfileMarkingTail = tail;
@@ -9140,6 +9251,7 @@
           setProfileBackgroundAttribute(layer, LAYER_ATTRIBUTE);
           withProfileSurfaceTextCache(() => {
             writeOpaqueSurfaceMarks(selection);
+            beforeTail();
             markOpaqueSurfacesTail(layer);
           });
           finishProfileMarkingPass(layer);
@@ -9769,6 +9881,7 @@
       if (element === keep) continue;
       removeProfileBackgroundAttribute(element, AVATAR_CARD_ATTRIBUTE);
     }
+    syncAvatarShellMarks();
   }
 
   function markAvatarCardSurfaces(layer) {
@@ -9846,6 +9959,7 @@
     // Drop solid card paint if it was applied earlier in the same pass.
     removeProfileBackgroundAttribute(avatarCard, CARD_ATTRIBUTE);
     setProfileBackgroundAttribute(avatarCard, AVATAR_CARD_ATTRIBUTE);
+    syncAvatarShellMarks();
     markAvatarCardOuterChrome(avatarCard);
     markAvatarActionSurface(avatarCard);
     markAvatarCardShellChrome(avatarCard);
@@ -9927,6 +10041,7 @@
 
   function markProfileAvatarActionSurface(surface) {
     setProfileBackgroundAttribute(surface, AVATAR_ACTIONS_ATTRIBUTE);
+    syncAvatarShellMarks();
     const nickname = getNicknameFromProfileUrl(location.pathname) || '';
     const hasForeignAction = Array.from(surface.querySelectorAll('a, button')).some((control) => {
       const label = String(control.textContent || '')
@@ -9990,6 +10105,7 @@
         markProfileAvatarActionSurface(element);
       }
     }
+    syncAvatarShellMarks();
   }
 
   function isProfileAvatarActionPortalSurface(element, layer) {
@@ -10564,6 +10680,7 @@
         clearAvatarCardMarks(layer, best);
         removeProfileBackgroundAttribute(best, CARD_ATTRIBUTE);
         setProfileBackgroundAttribute(best, AVATAR_CARD_ATTRIBUTE);
+        syncAvatarShellMarks();
 
         return;
       }
@@ -11385,6 +11502,13 @@
       (/Container-sc-c3bc981d/.test(className) &&
         hasBoundedPhrase(text, 'недавние результаты') &&
         hasBoundedPhrase(text, 'последние матчи'))
+    );
+  }
+
+  function hasUnmarkedNativeProfileWrapper(layer) {
+    return Array.from(layer.querySelectorAll(NATIVE_PROFILE_WRAPPER_SELECTOR)).some(
+      (element) =>
+        !element.hasAttribute(WRAPPER_ATTRIBUTE) && isNativeProfileBackgroundWrapper(element)
     );
   }
 

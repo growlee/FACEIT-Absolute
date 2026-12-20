@@ -12,13 +12,71 @@
   let forcedColors = null;
   let geometryObserver = null;
   let geometryFrame = null;
+  let geometryForced = false;
+  let settledGeometry = '';
+
+  // Not attributed by long animation frames: content-script time has to be timed here.
+  function measureGlass(operation) {
+    if (namespace.pageDiagnostics) {
+      namespace.pageDiagnostics.measureSlow('profile-glass', operation);
+    } else operation();
+  }
 
   function queueGeometry() {
+    geometryForced = true;
+    queueGeometryFrame();
+  }
+
+  // Scrolling moves every surface together. Only a sticky or late child changes the
+  // picture, so a scroll frame reads the boxes and rewrites the glass if they differ.
+  function queueGeometryFrame() {
     if (geometryFrame !== null || !current) return;
     geometryFrame = requestAnimationFrame(() => {
       geometryFrame = null;
-      if (current) syncGeometry();
+      if (!current) return;
+      const forced = geometryForced;
+
+      geometryForced = false;
+      measureGlass(() => {
+        if (forced) {
+          syncGeometry();
+
+          return;
+        }
+        // Fill and rim are out of flow: the sync below does not change these boxes.
+        const geometry = readGeometry();
+
+        if (geometry === settledGeometry) return;
+        syncGeometry();
+        settledGeometry = geometry;
+      });
     });
+  }
+
+  // Sizes, and positions relative to the enclosing surface. Reads only.
+  function readGeometry() {
+    const boxes = new Map();
+    const values = [];
+    const push = (...items) => {
+      for (const item of items) values.push(Math.round((item || 0) * 100));
+    };
+
+    for (const [element, parts] of surfaces) {
+      boxes.set(element, {
+        host: element.getBoundingClientRect(),
+        row: parts.row?.getBoundingClientRect(),
+      });
+    }
+    for (const [element, { host, row }] of boxes) {
+      const outer = boxes.get(element.parentElement?.closest(`[${SURFACE}='true']`))?.host;
+      const box = row || host;
+
+      push(host.width, host.height, box.width, box.height);
+      push(box.left - host.left, box.top - host.top);
+      if (outer) push(box.left - outer.left, box.top - outer.top);
+    }
+
+    return values.join();
   }
 
   function supported() {
@@ -58,10 +116,12 @@
     forcedColors = null;
     geometryObserver?.disconnect();
     geometryObserver = null;
-    globalThis.removeEventListener?.('scroll', queueGeometry, true);
+    globalThis.removeEventListener?.('scroll', queueGeometryFrame, true);
     globalThis.removeEventListener?.('resize', queueGeometry);
     if (geometryFrame !== null) globalThis.cancelAnimationFrame?.(geometryFrame);
     geometryFrame = null;
+    geometryForced = false;
+    settledGeometry = '';
     current = null;
   }
 
@@ -141,7 +201,7 @@
     current = options;
     if (!geometryObserver && globalThis.ResizeObserver) {
       geometryObserver = new ResizeObserver(queueGeometry);
-      globalThis.addEventListener?.('scroll', queueGeometry, true);
+      globalThis.addEventListener?.('scroll', queueGeometryFrame, true);
       globalThis.addEventListener?.('resize', queueGeometry);
     }
     if (!forcedColors) {
@@ -316,6 +376,7 @@
   }
 
   function syncGeometry() {
+    settledGeometry = '';
     // Only the child silhouette is removed from parent paint. Expanding holes
     // for blur kernels exposes a visible raw-backdrop halo outside the child.
     // Luminance masking unions overlapping cutouts without double filtering or
@@ -484,7 +545,7 @@
     refresh: () => {
       if (!current) return;
       try {
-        update(current);
+        measureGlass(() => update(current));
       } catch {
         clear();
       }

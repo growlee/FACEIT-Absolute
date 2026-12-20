@@ -120,6 +120,7 @@
     pl: 'Polski',
     pt: 'Português (Brasil)',
     ro: 'Română',
+    fi: 'Suomi',
     vi: 'Tiếng Việt',
     tr: 'Türkçe',
     kk: 'Қазақ тілі',

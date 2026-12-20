@@ -8,6 +8,26 @@
   )
     return;
 
+  // A login that did not finish: its page names the extension; make the name a link.
+  const link = document.getElementById('open-extension');
+
+  if (link) {
+    const status = document.getElementById('open-extension-status');
+
+    link.setAttribute('href', '#');
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (!event.isTrusted) return;
+      if (status) status.textContent = '';
+      chrome.runtime.sendMessage({ type: 'fesFaceitAuthPopupOpen' }, (reply) => {
+        if ((chrome.runtime.lastError || reply?.ok !== true) && status)
+          status.textContent = status.dataset.failed || '';
+      });
+    });
+
+    return;
+  }
+
   const requestId = document.body?.dataset.fesAuthRequestId || '';
   const completionCode = document.body?.dataset.fesAuthCompletionCode || '';
 

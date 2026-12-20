@@ -125,7 +125,7 @@
   function flush() {
     for (const key of requests.keys()) flushRequest(key);
     if (Object.keys(metrics).length) {
-      const { handler_count, handler_max_ms, ...pageMetrics } = metrics;
+      const { handler_count, handler_max_ms, handler, ...pageMetrics } = metrics;
 
       for (const key of Object.keys(pageMetrics))
         if (key.startsWith('long_frame_')) pageMetrics[key] = Math.round(pageMetrics[key]);
@@ -149,6 +149,7 @@
           {
             handler_count,
             handler_max_ms,
+            handler,
             window_ms: Math.max(0, performance.now() - windowStarted),
             measurement_scope: 'extension',
           },
@@ -366,16 +367,38 @@
       if (origin.route_seq === routeSeq) {
         metricsOrigin ||= origin;
         metrics.handler_count = (metrics.handler_count || 0) + 1;
-        metrics.handler_max_ms = Math.max(metrics.handler_max_ms || 0, duration);
+        // The window names its slowest handler: the separate slow row may not survive eviction.
+        if (duration >= (metrics.handler_max_ms || 0)) {
+          metrics.handler_max_ms = duration;
+          metrics.handler = handler;
+        }
       }
-      if (duration >= 50 && !slowReported.has(handler)) {
-        slowReported.add(handler);
-        emit(
-          'handler-slow',
-          { handler, duration_ms: duration, measurement_scope: 'extension' },
-          origin
-        );
-      }
+      reportSlow(handler, duration, origin);
+    }
+  }
+
+  function reportSlow(handler, duration, origin) {
+    if (duration < 50 || slowReported.has(handler)) return;
+    slowReported.add(handler);
+    emit(
+      'handler-slow',
+      { handler, duration_ms: duration, measurement_scope: 'extension' },
+      origin
+    );
+  }
+
+  // For a pass that changes the recorded context itself: counting it in a window
+  // would split that window, so only a slow pass leaves a row.
+  function measureSlow(handler, operation) {
+    const started = performance.now();
+
+    try {
+      return operation();
+    } finally {
+      const duration = Math.max(0, performance.now() - started);
+
+      // The context is costly to build and this also wraps scroll-driven passes.
+      if (duration >= 50) reportSlow(handler, duration, context());
     }
   }
 
@@ -536,6 +559,7 @@
       capture,
       routeChange,
       measure,
+      measureSlow,
       wrap,
       beginRequest,
       trackRequest,

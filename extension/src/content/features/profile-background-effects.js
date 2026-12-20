@@ -9,9 +9,11 @@
   const MAX_CANVAS_PIXELS = 1_400_000;
   const DRAW_BUDGET_MS = 8;
   const AMBIENT_FRAME_MS = 1000 / 30;
+  const VIDEO_RETRY_DELAYS_MS = [2000, 8000, 30000];
   let state = null;
   const mediaDiagnostics = new WeakMap();
   const mediaCleanup = new WeakMap();
+  const mediaRetries = new WeakMap();
 
   function clamp(value, min, max) {
     const number = Number(value);
@@ -684,6 +686,45 @@
     globalThis.FES_EXTENSION_LANGUAGE?.subscribe?.(renderMusicControl);
   })();
 
+  // Reloads a background video that lost its connection: a bounded series per element.
+  // A cut download is code 2. A reload that still cannot connect can also end as code 4,
+  // like a missing file, so code 4 only counts inside a series that code 2 has started.
+  function createVideoRetry(video, reload) {
+    let attempts = 0;
+    let timer = null;
+    let waiting = false;
+
+    const run = () => {
+      timer = null;
+      waiting = document.hidden || globalThis.navigator?.onLine === false;
+      if (waiting) return;
+      attempts += 1;
+      reload();
+    };
+    const resume = () => {
+      if (waiting) run();
+    };
+
+    globalThis.addEventListener('online', resume);
+
+    return {
+      failed() {
+        const code = video.error?.code;
+
+        if (timer !== null || waiting || attempts >= VIDEO_RETRY_DELAYS_MS.length) return;
+        if (code !== 2 && !(code === 4 && attempts > 0)) return;
+        timer = setTimeout(run, VIDEO_RETRY_DELAYS_MS[attempts]);
+      },
+      pending: () => timer !== null || waiting,
+      resume,
+      stop() {
+        clearTimeout(timer);
+        attempts = VIDEO_RETRY_DELAYS_MS.length;
+        globalThis.removeEventListener('online', resume);
+      },
+    };
+  }
+
   function createMedia(root, presentation, motionDisabled) {
     if (!presentation?.asset) return null;
     const media = document.createElement('div');
@@ -718,8 +759,33 @@
           ? video.requestVideoFrameCallback(ready)
           : requestAnimationFrame(ready);
       };
-      const failed = () => notify('error');
+      const cancelFirstFrame = () => {
+        if (firstFrame === null) return;
+        if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(firstFrame);
+        else cancelAnimationFrame(firstFrame);
+        firstFrame = null;
+      };
+      const play = (retrying = false) =>
+        playMusicVideo(video, (error) => {
+          // Hiding the tab or leaving the page interrupts a retry: not a failure.
+          if (retrying && error?.name === 'AbortError') return;
+          mediaDiagnostics.get(video)?.rejected(error);
+          if (error?.name !== 'AbortError') failed();
+        });
+      // The state stays 'error' (poster shown, no loading notice) until a frame arrives.
+      const retry = createVideoRetry(video, () => {
+        cancelFirstFrame();
+        if (music.video === video) music.lastTime = 0;
+        delete video.dataset.fesMusicRetried;
+        video.load();
+        play(true);
+      });
+      const failed = () => {
+        notify('error');
+        retry.failed();
+      };
 
+      mediaRetries.set(video, retry);
       media.style.backgroundImage = presentation.poster
         ? `url("${String(presentation.poster).replaceAll('"', '%22')}")`
         : '';
@@ -730,10 +796,9 @@
       mediaCleanup.set(video, () => {
         video.removeEventListener('loadeddata', loaded);
         video.removeEventListener('error', failed);
-        if (firstFrame !== null) {
-          if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(firstFrame);
-          else cancelAnimationFrame(firstFrame);
-        }
+        retry.stop();
+        mediaRetries.delete(video);
+        cancelFirstFrame();
       });
 
       video.src = presentation.asset;
@@ -756,11 +821,7 @@
       media.append(video);
       // Sets the remembered mute and volume before the first play() call.
       attachMusic(video, presentation);
-      if (!document.hidden)
-        playMusicVideo(video, (error) => {
-          mediaDiagnostics.get(video)?.rejected(error);
-          if (error?.name !== 'AbortError') failed();
-        });
+      if (!document.hidden) play();
     } else {
       const image = motionDisabled ? presentation.poster || presentation.asset : presentation.asset;
 
@@ -865,7 +926,7 @@
 
     const page = globalThis.location?.pathname;
 
-    // A failed element never recovers by itself: the next page gets a fresh one and a new attempt.
+    // After its own retries a failed element stays failed: the next page gets a fresh one.
     // A fullscreen host outlives the page, so the host alone does not show a page change.
     if (state?.key === key && !(mediaState === 'error' && (hostChanged || state.page !== page))) {
       const changed = JSON.stringify(state.settings) !== JSON.stringify(normalized);
@@ -907,7 +968,7 @@
             ? `url("${String(presentation.poster).replaceAll('"', '%22')}")`
             : '';
           // Re-attaching or reparenting a <video> pauses playback in browsers.
-          if (!document.hidden && video.paused) {
+          if (!document.hidden && video.paused && !mediaRetries.get(video)?.pending()) {
             playMusicVideo(video, (error) => {
               mediaDiagnostics.get(video)?.rejected(error);
             });
@@ -1001,7 +1062,8 @@
         video?.pause();
       } else {
         current.nextMeteorAt = performance.now() + 8000 + Math.random() * 6000;
-        if (video)
+        if (mediaRetries.get(video)?.pending()) mediaRetries.get(video).resume();
+        else if (video)
           playMusicVideo(video, (error) => {
             mediaDiagnostics.get(video)?.rejected(error);
             if (state === current && error?.name !== 'AbortError') {

@@ -199,9 +199,6 @@ function handleRouteMutations(mutations) {
   if (roomId && roomId === fesState.currentRoomId) wakeMapChatDiscovery();
   if (roomId && !roomSurfacesEnabled()) return;
   if (!roomId && !profileFeaturesEnabled()) return;
-  const profileNickname = profileFeaturesEnabled() ? getActiveProfileNickname() : null;
-  const onOverview = isProfileOverviewRoute(location.pathname);
-
   const roomContext = roomId ? activateRoomSurfaceContext(roomId) : null;
 
   if (roomId && (roomContext.changed || mutationsContainRoomSurfaceChange(mutations))) {
@@ -221,6 +218,9 @@ function handleRouteMutations(mutations) {
     });
   }
   if (roomId) return;
+  // Scans the page for an open profile; a room never uses the result.
+  const profileNickname = profileFeaturesEnabled() ? getActiveProfileNickname() : null;
+  const onOverview = isProfileOverviewRoute(location.pathname);
 
   if (profileNickname && !onOverview) {
     if (document.querySelector(`#${FES_ROOT_ID}`)) removeInlineBlock();

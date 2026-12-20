@@ -586,4 +586,6 @@
     'Small **visual** and **performance** improvements.',
   'Теперь фоном можно **поделиться с друзьями**.':
     'You can now **share a background with friends**.',
+  'Улучшена **работа расширения**.': 'Improved **extension performance**.',
+  'Добавлен **финский язык**.': 'Added **Finnish language**.',
 });

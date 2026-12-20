@@ -4380,6 +4380,31 @@ document.addEventListener('DOMContentLoaded', () => {
         ['FACEIT sahifasini qayta yuklang', { kbd: '⌘ R' }],
       ],
     },
+    fi: {
+      win11: [
+        ['Avaa ', { ui: 'Asetukset' }, { kbd: 'Win + I' }],
+        [
+          'Siirry kohtaan ',
+          { ui: 'Helppokäyttöisyys' },
+          { sep: true },
+          { ui: 'Visuaaliset tehosteet' },
+        ],
+        ['Ota käyttöön ', { ui: 'Animaatiotehosteet' }],
+        ['Lataa FACEIT-sivu uudelleen', { kbd: 'F5' }],
+      ],
+      win10: [
+        ['Avaa ', { ui: 'Asetukset' }, { kbd: 'Win + I' }],
+        ['Siirry kohtaan ', { ui: 'Helppokäyttöisyys' }, { sep: true }, { ui: 'Näyttö' }],
+        ['Ota käyttöön ', { ui: 'Näytä animaatiot Windowsissa' }],
+        ['Lataa FACEIT-sivu uudelleen', { kbd: 'F5' }],
+      ],
+      mac: [
+        ['Avaa ', { ui: 'Järjestelmäasetukset' }],
+        ['Siirry kohtaan ', { ui: 'Käyttöapu' }, { sep: true }, { ui: 'Näyttö' }],
+        ['Poista käytöstä ', { ui: 'Vähennä liikettä' }],
+        ['Lataa FACEIT-sivu uudelleen', { kbd: '⌘ R' }],
+      ],
+    },
   };
   const osLabels = { win11: 'Windows 11', win10: 'Windows 10', mac: 'macOS' };
   const userAgentData = /** @type {any} */ (navigator).userAgentData;

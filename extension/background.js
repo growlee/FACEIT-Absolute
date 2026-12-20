@@ -602,6 +602,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === 'fesFaceitAuthPopupOpen') {
+    if (!isFaceitAuthCallbackSender(sender) || Object.keys(message).length !== 1) return false;
+    openProfileCustomizationPopup()
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+
+    return true;
+  }
+
   const authHandled = handleFaceitAuthMessage(message, sender, sendResponse);
 
   if (authHandled !== null) return authHandled;
@@ -821,17 +830,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'fesProfileCustomizationSelfSync') {
     if (!isDiagnosticPopupSender(sender)) return false;
-    function classifyDiagnosticErrorReason(error) {
-      if (
-        error?.name === 'TimeoutError' ||
-        /timeout|timed out/i.test(String(error?.message || ''))
-      ) {
-        return 'timeout';
-      }
-      if (Number(error?.statusCode) >= 400) return 'http-error';
-
-      return 'transport';
-    }
 
     queueOwnProfileCustomizationSync(message.payload)
       .then((data) => {
@@ -1018,6 +1016,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         recordExtensionDiagnostic({
           category: 'moderation',
           status: 'error',
+          details: describeProfileStatusError(error),
         });
         sendResponse({
           ok: false,
@@ -2849,6 +2848,22 @@ function isReferralWelcomeSender(sender) {
   }
 }
 
+function isFaceitAuthCallbackSender(sender) {
+  try {
+    const url = new URL(sender?.url || '');
+
+    return (
+      sender?.id === chrome.runtime.id &&
+      sender.frameId === 0 &&
+      Number.isInteger(sender.tab?.id) &&
+      url.origin === FES_ALLOWED_BACKEND &&
+      url.pathname === '/extension/auth/faceit/callback'
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function completeReferralWelcome(message, sender) {
   if (!isReferralWelcomeSender(sender)) throw new Error('Invalid welcome sender');
   const url = new URL(sender.url);
@@ -3165,7 +3180,9 @@ async function reconcilePendingProfileMutation(
     typeof pending !== 'string' ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(pending)
   ) {
-    throw new Error('Не удалось прочитать идентификатор предыдущего сохранения.');
+    throw Object.assign(new Error('Не удалось прочитать идентификатор предыдущего сохранения.'), {
+      diagnosticCode: 'profile_mutation_id_invalid',
+    });
   }
   const asyncJob = (await extensionApi.storage.local.get(`${key}:async`))[`${key}:async`] === true;
 
@@ -3196,17 +3213,26 @@ async function reconcilePendingProfileMutation(
     if (asyncJob && allowProcessing && [502, 503, 504].includes(response.status)) {
       return { outcome: 'processing' };
     }
-    throw new Error('Результат предыдущего сохранения пока неизвестен.');
+    throw Object.assign(new Error('Результат предыдущего сохранения пока неизвестен.'), {
+      diagnosticCode: 'mutation_outcome_unknown',
+      // Not statusCode: the popup reads that one as an expired session on 401/410.
+      diagnosticHttpStatus: response.status,
+    });
   }
   const receipt = await response.json();
 
   if (allowProcessing && receipt?.outcome === 'processing') return receipt;
   if (!['succeeded', 'rejected'].includes(receipt?.outcome)) {
-    throw new Error('Предыдущее сохранение ещё не завершено. Проверьте статус позже.');
+    throw Object.assign(
+      new Error('Предыдущее сохранение ещё не завершено. Проверьте статус позже.'),
+      { diagnosticCode: 'profile_mutation_pending' }
+    );
   }
   if (receipt.outcome === 'succeeded') {
     if (!receipt.response?.profile && !receipt.response?.library_item) {
-      throw new Error('Сервис вернул неполный результат сохранения.');
+      throw Object.assign(new Error('Сервис вернул неполный результат сохранения.'), {
+        diagnosticCode: 'invalid_response',
+      });
     }
     const auth = await readFaceitAuthState();
 
@@ -4132,7 +4158,9 @@ async function getProfileCustomizationStatus(recoverPending = true) {
   const authRequestId = String(authState.auth_request_id || '').trim();
 
   if (authState.status !== 'connected' || !authRequestId) {
-    throw new Error('Подключите FACEIT аккаунт перед проверкой статуса');
+    throw Object.assign(new Error('Подключите FACEIT аккаунт перед проверкой статуса'), {
+      diagnosticCode: 'auth_required',
+    });
   }
   let authSession = await readFaceitAuthSession();
 
@@ -4141,7 +4169,11 @@ async function getProfileCustomizationStatus(recoverPending = true) {
 
     if (refreshedState.status === 'connected') authSession = await readFaceitAuthSession();
   }
-  if (!authSession) throw new Error('Подключите FACEIT аккаунт снова');
+  if (!authSession) {
+    throw Object.assign(new Error('Подключите FACEIT аккаунт снова'), {
+      diagnosticCode: 'auth_required',
+    });
+  }
   const pendingSave = recoverPending
     ? await reconcilePendingProfileMutation(
         String(authState.faceit_player_id || '').trim(),
@@ -4168,12 +4200,12 @@ async function getProfileCustomizationStatus(recoverPending = true) {
   );
 
   if (!response.ok) {
-    const error = /** @type {Error & { statusCode: number }} */ (
-      new Error(formatProfileCustomizationError(response.status, await readJsonError(response)))
-    );
+    const payload = await readJsonError(response);
 
-    error.statusCode = response.status;
-    throw error;
+    throw Object.assign(new Error(formatProfileCustomizationError(response.status, payload)), {
+      statusCode: response.status,
+      diagnosticCode: payload.error,
+    });
   }
 
   const data = await response.json();
@@ -4203,7 +4235,9 @@ async function getProfileCustomizationStatus(recoverPending = true) {
       String(authState.faceit_player_id || '').trim()
     ))
   ) {
-    throw new Error('Получен устаревший статус фона; обновите профиль');
+    throw Object.assign(new Error('Получен устаревший статус фона; обновите профиль'), {
+      diagnosticCode: 'stale_revision',
+    });
   }
 
   return data;
@@ -4363,6 +4397,35 @@ function readDataUrlContentType(value) {
   );
 
   return match ? match[1].toLowerCase() : '';
+}
+
+function classifyDiagnosticErrorReason(error) {
+  if (error?.name === 'TimeoutError' || /timeout|timed out/i.test(String(error?.message || ''))) {
+    return 'timeout';
+  }
+  if (Number(error?.statusCode) >= 400) return 'http-error';
+
+  return 'transport';
+}
+
+/**
+ * @param {any} error Failed profile status read.
+ * @returns {Record<string, any>} Allowlisted diagnostic fields, never the message.
+ */
+function describeProfileStatusError(error) {
+  const httpStatus = Number(error?.statusCode || error?.diagnosticHttpStatus);
+  // A refusal of our own (no login, unfinished save) is told by its code alone.
+  const own = error?.diagnosticCode && !httpStatus;
+  let reason = classifyDiagnosticErrorReason(error);
+
+  if (httpStatus >= 400) reason = 'http-error';
+  else if (error?.name === 'SyntaxError') reason = 'invalid-response';
+
+  return {
+    ...(own ? {} : { reason }),
+    ...(error?.diagnosticCode ? { error_code: error.diagnosticCode } : {}),
+    ...(Number.isInteger(httpStatus) && httpStatus > 0 ? { http_status: httpStatus } : {}),
+  };
 }
 
 async function readJsonError(response) {

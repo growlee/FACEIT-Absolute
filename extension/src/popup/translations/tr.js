@@ -589,4 +589,6 @@
     'Küçük **görsel** ve **performans** iyileştirmeleri.',
   'Теперь фоном можно **поделиться с друзьями**.':
     'Arka planlar artık **arkadaşlarla paylaşılabilir**.',
+  'Улучшена **работа расширения**.': '**Uzantının çalışması** iyileştirildi.',
+  'Добавлен **финский язык**.': '**Fince dili** eklendi.',
 });

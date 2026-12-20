@@ -29,6 +29,10 @@
   const MARKUP = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
   const notes = Object.freeze([
     Object.freeze({
+      version: '3.5.0',
+      items: Object.freeze(['Улучшена **работа расширения**.', 'Добавлен **финский язык**.']),
+    }),
+    Object.freeze({
       version: '3.4.0',
       items: Object.freeze([
         'Небольшие улучшения **визуала** и **производительности**.',

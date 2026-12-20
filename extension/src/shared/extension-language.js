@@ -19,6 +19,7 @@
     'vi',
     'kk',
     'uz',
+    'fi',
   ]);
   const FALLBACK_LANGUAGE = 'en';
   const valid = (value) => SUPPORTED_LANGUAGES.includes(value);

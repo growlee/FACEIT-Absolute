@@ -111,7 +111,7 @@
 
   const styleShareHelper = (() => {
     const SUPPORTED_SHARE_LANGUAGES = new Set(
-      'ru en pl uk de tr es ro fr pt zh vi kk uz'.split(' ')
+      'ru en pl uk de tr es ro fr pt zh vi kk uz fi'.split(' ')
     );
     const HEX_COLOR = /^#([0-9a-f]{6})$/i;
 

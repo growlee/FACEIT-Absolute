@@ -2,15 +2,15 @@
   <img src="assets/banner.jpg" alt="FACEIT Absolute — фон профиля и статистика FACEIT CS2" width="100%" />
 </p>
 
-## FACEIT Absolute 3.4.0
+## FACEIT Absolute 3.5.0
 
-**Фоном можно поделиться с друзьями · Улучшения визуала и производительности**
+**Финский язык · Улучшения работы**
 
-Теперь фоном можно поделиться с друзьями; также небольшие улучшения визуала и производительности. Подробности, установка и границы проверки — на [странице релиза 3.4.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.4.0).
+Улучшена работа расширения и добавлен финский язык. Подробности, установка и границы проверки — на [странице релиза 3.5.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.5.0).
 
-**[Chrome ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.4.0/FACEIT-ABSOLUTE-3.4.0-chrome-github.zip) · [Firefox ZIP — unsigned](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.4.0/FACEIT-ABSOLUTE-3.4.0-firefox-github.zip) · [Edge ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.4.0/FACEIT-ABSOLUTE-3.4.0-edge-github.zip) · [Opera ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.4.0/FACEIT-ABSOLUTE-3.4.0-opera-github.zip) · [SHA-256](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.4.0/SHA256SUMS.txt)**
+**[Chrome ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.5.0/FACEIT-ABSOLUTE-3.5.0-chrome-github.zip) · [Firefox ZIP — unsigned](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.5.0/FACEIT-ABSOLUTE-3.5.0-firefox-github.zip) · [Edge ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.5.0/FACEIT-ABSOLUTE-3.5.0-edge-github.zip) · [Opera ZIP](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.5.0/FACEIT-ABSOLUTE-3.5.0-opera-github.zip) · [SHA-256](https://github.com/growlee/FACEIT-Absolute/releases/download/v3.5.0/SHA256SUMS.txt)**
 
-Версия 3.4.0 доступна на GitHub; версии в магазинах могут отличаться. Для Chrome, Edge и Opera нужен Chromium 127 или новее. Firefox ZIP не подписан и предназначен для временного тестирования; постоянная установка доступна через Firefox Add-ons.
+Версия 3.5.0 доступна на GitHub; версии в магазинах могут отличаться. Для Chrome, Edge и Opera нужен Chromium 127 или новее. Firefox ZIP не подписан и предназначен для временного тестирования; постоянная установка доступна через Firefox Add-ons.
 
 ---
 
@@ -26,7 +26,7 @@
 
 [Все способы установки](#установка) · [Библиотека фонов](https://faceit.eelworg.ru/profile-library/) · [Сайт проекта](https://faceit.eelworg.ru/)
 
-Сайт на твоём языке: [English](https://faceit.eelworg.ru/en/) · [Русский](https://faceit.eelworg.ru/) · [Українська](https://faceit.eelworg.ru/uk/) · [Polski](https://faceit.eelworg.ru/pl/) · [Deutsch](https://faceit.eelworg.ru/de/) · [Türkçe](https://faceit.eelworg.ru/tr/) · [Español](https://faceit.eelworg.ru/es/) · [Română](https://faceit.eelworg.ru/ro/) · [Français](https://faceit.eelworg.ru/fr/) · [Português](https://faceit.eelworg.ru/pt/) · [中文](https://faceit.eelworg.ru/zh/) · [Tiếng Việt](https://faceit.eelworg.ru/vi/) · [Қазақша](https://faceit.eelworg.ru/kk/) · [Oʻzbekcha](https://faceit.eelworg.ru/uz/)
+Сайт на твоём языке: [English](https://faceit.eelworg.ru/en/) · [Русский](https://faceit.eelworg.ru/) · [Українська](https://faceit.eelworg.ru/uk/) · [Polski](https://faceit.eelworg.ru/pl/) · [Deutsch](https://faceit.eelworg.ru/de/) · [Türkçe](https://faceit.eelworg.ru/tr/) · [Español](https://faceit.eelworg.ru/es/) · [Română](https://faceit.eelworg.ru/ro/) · [Français](https://faceit.eelworg.ru/fr/) · [Português](https://faceit.eelworg.ru/pt/) · [中文](https://faceit.eelworg.ru/zh/) · [Tiếng Việt](https://faceit.eelworg.ru/vi/) · [Қазақша](https://faceit.eelworg.ru/kk/) · [Oʻzbekcha](https://faceit.eelworg.ru/uz/) · [Suomi](https://faceit.eelworg.ru/fi/)
 
 ![Профиль FACEIT со своим красным фоном, прозрачными панелями и цветными обводками](assets/profile-red.webp)
 
@@ -58,14 +58,14 @@
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Google Chrome  | [Chrome Web Store](https://faceit.eelworg.ru/r/l_yjJM01t2o4sTsH)                                                                                                       |
 | Firefox        | [Firefox Add-ons](https://faceit.eelworg.ru/r/PmGEU43eYuhbEofi)                                                                                                        |
-| Microsoft Edge | Установка из Chrome Web Store или ZIP для Edge из [релиза 3.4.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.4.0).                                      |
-| Opera          | Установка из Chrome Web Store, если поддерживается вашей версией, или ZIP для Opera из [релиза 3.4.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.4.0). |
+| Microsoft Edge | Установка из Chrome Web Store или ZIP для Edge из [релиза 3.5.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.5.0).                                      |
+| Opera          | Установка из Chrome Web Store, если поддерживается вашей версией, или ZIP для Opera из [релиза 3.5.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.5.0). |
 
 Установка выполняется на компьютере. Версии в магазинах и на GitHub могут отличаться.
 
 ### Ручная установка в Chrome, Edge или Opera
 
-1. Открой [релиз 3.4.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.4.0) и скачай ZIP для Chrome, Edge или Opera.
+1. Открой [релиз 3.5.0](https://github.com/growlee/FACEIT-Absolute/releases/tag/v3.5.0) и скачай ZIP для Chrome, Edge или Opera.
 2. Распакуй архив в отдельную папку.
 3. Открой страницу расширений: `chrome://extensions`, `edge://extensions` или `opera://extensions`.
 4. Включи режим разработчика и выбери «Загрузить распакованное расширение» / «Load unpacked».

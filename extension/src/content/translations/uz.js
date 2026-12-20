@@ -480,5 +480,7 @@
       '**Koʻrinish** va **unumdorlik** biroz yaxshilandi.',
     'Теперь фоном можно **поделиться с друзьями**.':
       'Endi fonni **doʻstlar bilan ulashish** mumkin.',
+    'Улучшена **работа расширения**.': '**Kengaytma ishi** yaxshilandi.',
+    'Добавлен **финский язык**.': '**Fin tili** qoʻshildi.',
   }),
 });

@@ -6,7 +6,7 @@
 
     // Per-language dictionaries (src/content/translations/<lang>.js). Russian is
     // the source language; missing entries fall back to English, then to source.
-    // The manifest loads only ru and en: compiling all 14 on every FACEIT page
+    // The manifest loads only ru and en: compiling all 15 on every FACEIT page
     // cost ~5 ms of load time. Any other language is injected on demand by the
     // background (fesContentTranslation) and the page re-renders once it arrives.
     const SOURCE_LANGUAGE = 'ru';

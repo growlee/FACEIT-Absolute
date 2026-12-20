@@ -483,5 +483,7 @@
       'Pequeñas mejoras **visuales** y de **rendimiento**.',
     'Теперь фоном можно **поделиться с друзьями**.':
       'Ahora puedes **compartir un fondo con tus amigos**.',
+    'Улучшена **работа расширения**.': 'Se ha mejorado el **funcionamiento de la extensión**.',
+    'Добавлен **финский язык**.': 'Se ha añadido el **idioma finés**.',
   }),
 });

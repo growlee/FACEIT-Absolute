@@ -486,5 +486,7 @@
       'Mici îmbunătățiri **vizuale** și de **performanță**.',
     'Теперь фоном можно **поделиться с друзьями**.':
       'Acum un fundal poate fi **partajat cu prietenii**.',
+    'Улучшена **работа расширения**.': '**Funcționarea extensiei** a fost îmbunătățită.',
+    'Добавлен **финский язык**.': 'A fost adăugată **limba finlandeză**.',
   }),
 });

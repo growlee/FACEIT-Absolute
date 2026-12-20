@@ -479,5 +479,7 @@
       'Drobne ulepszenia **wyglądu** i **wydajności**.',
     'Теперь фоном можно **поделиться с друзьями**.':
       'Tłem można teraz **podzielić się ze znajomymi**.',
+    'Улучшена **работа расширения**.': 'Ulepszono **działanie rozszerzenia**.',
+    'Добавлен **финский язык**.': 'Dodano **język fiński**.',
   }),
 });

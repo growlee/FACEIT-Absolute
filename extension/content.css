@@ -27,9 +27,9 @@ html.fes-hide-matchmaking-ladders [class*='Ladders__HeaderContainer-sc-'],
 html.fes-hide-matchmaking-ladders [class*='Ladders__Container-sc-'],
 html.fes-hide-matchmaking-missions
   [class*='Header__ComponentContainer-sc-77b19cec-1']:has(
-    [class*='LeagueRegistrationWidgetView-'][class*='__link'],
-    [class*='styles__CampaignContainer-sc-bbacc300-0'],
-    [class*='styles__MissionContainer-sc-bbacc300-1']
+    [data-faceit-part~='league-link'][data-faceit-part~='league-link'],
+    [data-faceit-part~='campaign'],
+    [data-faceit-part~='mission']
   ),
 /* S9+: Prestige Path и CampaignWidgetV3 без старых хешей — маркер ставит
    profile-auto-blocks.js по токенам campaign/mission и заголовку. */
@@ -865,7 +865,7 @@ html[data-fes-room-layout-active='true'] div[class*='styles__Holder-sc-3a6c9dc6'
   margin-top: 0;
 }
 
-div[class*='styles__Holder-sc-3a6c9dc6']:has([class*='RosterPlayerStatsV2__Container'])
+div[class*='styles__Holder-sc-3a6c9dc6']:has([data-faceit-part~='roster-stats'])
   > .fes-lobby-stats {
   position: static;
   margin-top: 6px;
@@ -2346,7 +2346,7 @@ html.fes-matchmaking-background-enabled
 /* Lobby avatar ring uses the solid accent; native frames and overlays stay on top. */
 html.fes-matchmaking-background-enabled
   [data-playercard='true'][class*='styles__Container-sc-da14768-0']
-  [class*='Avatar__AvatarHolder-sc-']:not(:has(img[class*='AvatarFrame'])) {
+  [class*='Avatar__AvatarHolder-sc-']:not(:has(img[data-faceit-part~='avatar-frame'])) {
   border: var(--fes-profile-background-outline-width, 1px) solid var(--fes-matchmaking-accent) !important;
   box-sizing: border-box !important;
   background-clip: padding-box !important;
@@ -2517,9 +2517,7 @@ html.fes-matchmaking-background-enabled
 
 html.fes-matchmaking-background-enabled
   [class*='Matchmaking__PlayBarContainer-sc-']
-  :has(> [class*='styles__StyledCard-sc-571a2f32-2']):not(
-    :has([class*='styles__InteractiveRadio-sc-571a2f32-0']:checked)
-  ) {
+  :has(> [data-faceit-part~='play-card']):not(:has([data-faceit-part~='play-radio']:checked)) {
   border-color: var(--fes-matchmaking-accent) !important;
 }
 
@@ -2634,7 +2632,7 @@ html.fes-matchmaking-background-enabled
 html.fes-matchmaking-background-enabled
   [class*='Matchmaking__PlayBarContainer-sc-']
   [class*='styles__StyledCard-sc-571a2f32-2']:has(
-    [class*='styles__InteractiveRadio-sc-571a2f32-0']:focus-visible:not(:disabled)
+    [data-faceit-part~='play-radio']:focus-visible:not(:disabled)
   ) {
   outline-color: var(--fes-matchmaking-accent) !important;
 }
@@ -2727,7 +2725,7 @@ html.fes-matchmaking-background-enabled
   [class*='Matchmaking__PlayBarContainer-sc-']
   [class*='ErrorPanel__Container-sc-']:where(
     [data-fes-matchmaking-anticheat],
-    :has([class*='ErrorPanel__Actions-sc-'] a[href^='https://anticheat-client.faceit-cdn.net/'])
+    :has([data-faceit-part~='error-actions'] a[href^='https://anticheat-client.faceit-cdn.net/'])
   ) {
   --fes-profile-material-surface: card;
   background: rgba(
@@ -2741,7 +2739,7 @@ html.fes-matchmaking-background-enabled
   [class*='Matchmaking__PlayBarContainer-sc-']
   [class*='ErrorPanel__Container-sc-']:is(
     [data-fes-matchmaking-anticheat],
-    :has([class*='ErrorPanel__Actions-sc-'] a[href^='https://anticheat-client.faceit-cdn.net/'])
+    :has([data-faceit-part~='error-actions'] a[href^='https://anticheat-client.faceit-cdn.net/'])
   )
   svg:not([class*='ErrorPanel__Actions-sc-'] svg) {
   color: var(--fes-matchmaking-accent) !important;
@@ -2756,7 +2754,7 @@ html.fes-matchmaking-background-enabled
   [class*='Matchmaking__PlayBarContainer-sc-']
   [class*='ErrorPanel__Container-sc-']:is(
     [data-fes-matchmaking-anticheat],
-    :has([class*='ErrorPanel__Actions-sc-'] a[href^='https://anticheat-client.faceit-cdn.net/'])
+    :has([data-faceit-part~='error-actions'] a[href^='https://anticheat-client.faceit-cdn.net/'])
   )
   [class*='ErrorPanel__Actions-sc-']
   button:not(:disabled):not([aria-disabled='true']) {
@@ -3119,7 +3117,7 @@ html:is(
     .fes-matchmaking-background-enabled
   ).profile-background-fullscreen
   :is(
-    [class*='styles__Frame-sc-']:has(> [class*='styles__Shell-sc-']),
+    [class*='styles__Frame-sc-']:has(> [data-faceit-part~='shell']),
     [data-navigation-2026-root],
     [data-navigation-shell-root],
     :is(
@@ -3203,9 +3201,9 @@ html:is(
   )
   #canvas-wrapper:has(
     > [data-base-ui-portal]
-      > [class*='ContextualView__CustomOverlay-sc-']
+      > [data-faceit-part~='view-overlay']
       ~ [role='dialog'][data-open][data-dialog-type='LEAF']
-      > [class*='ContextualView__Content-sc-']
+      > [data-faceit-part~='view-content']
   )
   > #canvas-body,
 html:is(
@@ -3214,9 +3212,9 @@ html:is(
   )
   #canvas-wrapper:has(
     > [data-base-ui-portal]
-      > [class*='ContextualView__CustomOverlay-sc-']
+      > [data-faceit-part~='view-overlay']
       ~ [role='dialog'][data-open][data-dialog-type='LEAF']
-      > [class*='ContextualView__Content-sc-']
+      > [data-faceit-part~='view-content']
   )
   > #canvas-body
   * {
@@ -3230,9 +3228,9 @@ html:is(
   )
   #canvas-wrapper
   > [data-base-ui-portal]:has(
-    > [class*='ContextualView__CustomOverlay-sc-']
+    > [data-faceit-part~='view-overlay']
       ~ [role='dialog'][data-open][data-dialog-type='LEAF']
-      > [class*='ContextualView__Content-sc-']
+      > [data-faceit-part~='view-content']
   )
   > [class*='ContextualView__CustomOverlay-sc-'],
 html:is(
@@ -3242,9 +3240,7 @@ html:is(
   #canvas-wrapper
   > [data-base-ui-portal]
   > [class*='ContextualView__CustomOverlay-sc-']
-  ~ [role='dialog'][data-open][data-dialog-type='LEAF']:has(
-    > [class*='ContextualView__Content-sc-']
-  ) {
+  ~ [role='dialog'][data-open][data-dialog-type='LEAF']:has(> [data-faceit-part~='view-content']) {
   background: transparent !important;
 }
 
@@ -3302,17 +3298,17 @@ html.fes-profile-background-enabled .fes-root {
 }
 
 html.fes-profile-background-enabled
-  [class*='EloAndLeagueContainer']:has([class*='styles__Container-sc-2780f5b3']):has(.fes-root) {
+  [class*='EloAndLeagueContainer']:has([data-faceit-part~='elo-container']):has(.fes-root) {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 18px !important;
 }
 
 html.fes-profile-background-enabled
-  [class*='EloAndLeagueContainer']:has([class*='styles__Container-sc-2780f5b3']):has(.fes-root)
+  [class*='EloAndLeagueContainer']:has([data-faceit-part~='elo-container']):has(.fes-root)
   > [class*='styles__Container-sc-2780f5b3'],
 html.fes-profile-background-enabled
-  [class*='EloAndLeagueContainer']:has([class*='styles__Container-sc-2780f5b3']):has(.fes-root)
+  [class*='EloAndLeagueContainer']:has([data-faceit-part~='elo-container']):has(.fes-root)
   > .fes-root {
   width: 100% !important;
 }
@@ -3430,7 +3426,7 @@ html.fes-profile-background-enabled.fes-profile-background-has-image
     [data-fes-profile-background-layer='true'] [class*='PrimaryContent-sc-'],
     [data-fes-profile-background-layer='true'][class*='PrimaryContent-sc-']
   )
-  > [class*='Col-sc-']:has(> [class*='MainSection-sc-']) {
+  > [class*='Col-sc-']:has(> [data-faceit-part~='main-section']) {
   --fes-profile-material-surface: none;
   background: transparent !important;
 }
@@ -3470,7 +3466,7 @@ html.fes-profile-background-enabled [data-fes-profile-background-wrapper='true']
 }
 
 html.fes-profile-background-enabled
-  [data-fes-profile-background-wrapper='true']:has(> [class*='styles__Container-sc-2780f5b3']) {
+  [data-fes-profile-background-wrapper='true']:has(> [data-faceit-part~='elo-container']) {
   --fes-profile-material-surface: panel;
   border-color: transparent !important;
   border-radius: 6px !important;
@@ -3489,9 +3485,7 @@ html.fes-profile-background-enabled
 }
 
 html.fes-profile-background-enabled
-  [data-fes-profile-background-wrapper='true']:has(
-    > [class*='styles__Container-sc-2780f5b3']
-  )::after {
+  [data-fes-profile-background-wrapper='true']:has(> [data-faceit-part~='elo-container'])::after {
   border-color: transparent !important;
   box-shadow: inset 0 0 0 var(--fes-profile-background-outline-width, 1px)
     rgba(
@@ -3695,7 +3689,7 @@ html.fes-profile-background-enabled.profile-background-passive-subroute
     [data-fes-profile-background-avatar-card='true']
   ):not([data-fes-profile-background-match-result]):not([class*='MatchLink']):not(
     [class*='MatchTableHeaderRow']
-  ):not(:has(> [class*='AvatarHolder'], > [class*='StyledAvatar'])) {
+  ):not(:has(> [data-faceit-part~='avatar-holder'], > [data-faceit-part~='styled-avatar'])) {
   border-style: solid !important;
   border-width: 0 !important;
   border-color: transparent !important;
@@ -3703,13 +3697,25 @@ html.fes-profile-background-enabled.profile-background-passive-subroute
   overflow: hidden !important;
 }
 
+/* Every card keeps its category for material discovery; a live one is painted by
+   its own fill and rim instead of this frame. */
 html.fes-profile-background-enabled.profile-background-passive-subroute
   [data-fes-profile-background-card='true']:not(
     [data-fes-profile-background-avatar-card='true']
   ):not([data-fes-profile-background-match-result]):not([class*='MatchLink']):not(
     [class*='MatchTableHeaderRow']
-  ):not(:has(> [class*='AvatarHolder'], > [class*='StyledAvatar'])) {
+  ):not(:has(> [data-faceit-part~='avatar-holder'], > [data-faceit-part~='styled-avatar'])) {
   --fes-profile-material-surface: card;
+}
+
+html.fes-profile-background-enabled.profile-background-passive-subroute
+  [data-fes-profile-background-card='true']:not(
+    [data-fes-profile-background-avatar-card='true']
+  ):not([data-fes-profile-background-match-result]):not([class*='MatchLink']):not(
+    [class*='MatchTableHeaderRow']
+  ):not(:has(> [data-faceit-part~='avatar-holder'], > [data-faceit-part~='styled-avatar'])):not(
+    :where([data-fes-profile-live-surface='true'])
+  ) {
   background: rgba(
     var(--fes-profile-background-card-rgb, 21, 21, 21),
     var(--fes-profile-background-card-opacity, 0.92)
@@ -3841,10 +3847,7 @@ html.fes-profile-background-enabled [data-fes-profile-background-avatar-card='tr
 }
 
 /* CardContent around portrait+buttons: no native black frame. */
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-card='true']),
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-actions='true']) {
+html.fes-profile-background-enabled [class*='CardContent'][data-faceit-avatar-shell='true'] {
   --fes-profile-material-surface: none;
   border-color: transparent !important;
   border-width: 0 !important;
@@ -3853,14 +3856,8 @@ html.fes-profile-background-enabled
   outline: 0 !important;
 }
 
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-card='true'])::before,
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-card='true'])::after,
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-actions='true'])::before,
-html.fes-profile-background-enabled
-  [class*='CardContent']:has([data-fes-profile-background-avatar-actions='true'])::after {
+html.fes-profile-background-enabled [class*='CardContent'][data-faceit-avatar-shell='true']::before,
+html.fes-profile-background-enabled [class*='CardContent'][data-faceit-avatar-shell='true']::after {
   border-color: transparent !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -3917,17 +3914,17 @@ html.fes-profile-background-enabled
 html.fes-profile-background-enabled
   [data-fes-profile-background-avatar-card='true']
   [class*='AvatarHolder']
-  > span:has(> [class*='Avatar__OverlayContainer-sc-'], > [class*='Slot-sc-']) {
+  > span:has(> [data-faceit-part~='avatar-overlay'], > [data-faceit-part~='slot']) {
   z-index: 1;
 }
 
 /* Keep the custom circle outline only when FACEIT has no native frame. */
 html.fes-profile-background-enabled
   [data-fes-profile-background-avatar-card='true']
-  [class*='AvatarHolder']:not(:has(img[class*='AvatarFrame'])),
+  [class*='AvatarHolder']:not(:has(img[data-faceit-part~='avatar-frame'])),
 html.fes-profile-background-enabled
   [data-fes-profile-background-avatar-card='true']
-  [class*='StyledAvatar']:not(:has(img[class*='AvatarFrame'])) {
+  [class*='StyledAvatar']:not(:has(img[data-faceit-part~='avatar-frame'])) {
   border-radius: 50% !important;
   /* Solid accent, matching the matchmaking lobby avatar ring. */
   border: var(--fes-profile-background-outline-width, 1px) solid
@@ -4244,7 +4241,7 @@ html.fes-profile-background-enabled.profile-background-hide-best-moments
 html.fes-profile-background-enabled.profile-background-hide-season-recap
   [data-fes-profile-background-season-recap='true'],
 html.fes-profile-background-enabled.profile-background-hide-season-recap
-  [class*='Banners-sc-']:has([class*='RecapOverline-sc-']) {
+  [class*='Banners-sc-']:has([data-faceit-part~='recap']) {
   display: none !important;
 }
 
@@ -4269,7 +4266,7 @@ html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled)
    Class stems identify native components; generated hashes are deliberately omitted. */
 html.fes-lobby-background-enabled
   [class*='HeaderWrapper-sc-']
-  > :has([class*='SelectedMapIcon-sc-']) {
+  > :has([data-faceit-part~='map-icon']) {
   /* Preserve the native image source; this header paints its own opacity layer. */
   --fes-profile-material-surface: none;
   position: relative;
@@ -4281,7 +4278,7 @@ html.fes-lobby-background-enabled
 /* Keep the native map/gradient on a separate layer; scores and avatars stay opaque. */
 html.fes-lobby-background-enabled
   [class*='HeaderWrapper-sc-']
-  > :has([class*='SelectedMapIcon-sc-'])::before {
+  > :has([data-faceit-part~='map-icon'])::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -4435,14 +4432,14 @@ html.fes-lobby-background-enabled :is(.fes-lobby-stats__grid > div, .fes-lobby-s
    surface, so the column below the portrait stays empty. */
 html.fes-lobby-background-enabled:not([data-fes-room-layout-active='true'])
   div[class*='styles__Holder-sc-3a6c9dc6']:has(
-    > [class*='ListContentPlayer__Background-'] [class*='RosterPlayerStatsV2__Container-']
+    > [data-faceit-part~='player-background'] [data-faceit-part~='roster-stats']
   ):not(:has(> :is(.fes-lobby-stats, .fes-lobby-player-addon-host))) {
   isolation: isolate;
 }
 
 html.fes-lobby-background-enabled:not([data-fes-room-layout-active='true'])
   div[class*='styles__Holder-sc-3a6c9dc6']:has(
-    > [class*='ListContentPlayer__Background-'] [class*='RosterPlayerStatsV2__Container-']
+    > [data-faceit-part~='player-background'] [data-faceit-part~='roster-stats']
   ):not(:has(> :is(.fes-lobby-stats, .fes-lobby-player-addon-host)))
   > [class*='ListContentPlayer__Background-'] {
   --fes-profile-material-surface: none;
@@ -4453,7 +4450,7 @@ html.fes-lobby-background-enabled:not([data-fes-room-layout-active='true'])
 
 html.fes-lobby-background-enabled:not([data-fes-room-layout-active='true'])
   div[class*='styles__Holder-sc-3a6c9dc6']:has(
-    > [class*='ListContentPlayer__Background-'] [class*='RosterPlayerStatsV2__Container-']
+    > [data-faceit-part~='player-background'] [data-faceit-part~='roster-stats']
   ):not(:has(> :is(.fes-lobby-stats, .fes-lobby-player-addon-host)))
   [class*='RosterPlayerStatsV2__Container-'] {
   z-index: -1;
@@ -4467,7 +4464,7 @@ html.fes-lobby-background-enabled:not([data-fes-room-layout-active='true'])
    holder, instead of separate outlined blocks. The portrait keeps only its ring,
    which runs along the shared edge in the corner it covers. */
 html.fes-lobby-background-enabled
-  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [class*='ListContentPlayer__Background-']) {
+  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [data-faceit-part~='player-background']) {
   isolation: isolate;
 }
 
@@ -4478,9 +4475,7 @@ html.fes-lobby-background-enabled
 }
 
 html.fes-lobby-background-enabled
-  div[class*='styles__Holder-sc-3a6c9dc6']:has(
-    > [class*='ListContentPlayer__Background-']
-  )::before {
+  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [data-faceit-part~='player-background'])::before {
   content: '';
   position: absolute;
   /* FACEIT places the portrait 1px above the holder; the shared edge starts there. */
@@ -4502,7 +4497,7 @@ html.fes-lobby-background-enabled
 }
 
 html.fes-lobby-background-enabled
-  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [class*='ListContentPlayer__Background-'])
+  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [data-faceit-part~='player-background'])
   :is(
     [class*='ListContentPlayer__Background-'],
     [class*='RosterPlayerStatsV2__Container-'],
@@ -4515,7 +4510,7 @@ html.fes-lobby-background-enabled
 }
 
 html.fes-lobby-background-enabled
-  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [class*='ListContentPlayer__Background-'])
+  div[class*='styles__Holder-sc-3a6c9dc6']:has(> [data-faceit-part~='player-background'])
   [class*='ListContentPlayer__Background-']
   [class*='PlayerCard-sc-'] {
   /* Its clipped fill leaves the border pixel to the holder's ring beneath. */
@@ -4694,7 +4689,7 @@ html:root.fes-hide-lobby-map-stats-background .fes-map-stats,
 html:root.fes-hide-lobby-room-header-background [class*='LocalNavigationWrapper-'],
 html:root.fes-hide-lobby-match-room-background
   [class*='HeaderWrapper-sc-']
-  > :has([class*='SelectedMapIcon-sc-']),
+  > :has([data-faceit-part~='map-icon']),
 html:root.fes-hide-lobby-teams-background
   :is(
     [class*='Roster__Wrapper-'],
@@ -4721,7 +4716,7 @@ html:root.fes-hide-lobby-teams-background
 
 html:root.fes-hide-lobby-match-room-background
   [class*='HeaderWrapper-sc-']
-  > :has([class*='SelectedMapIcon-sc-'])::before {
+  > :has([data-faceit-part~='map-icon'])::before {
   display: none !important;
 }
 
@@ -4950,7 +4945,7 @@ html.fes-profile-background-enabled.profile-background-level-accent
 }
 
 html.fes-profile-background-enabled.profile-background-season-level-accent
-  [class*='styles__Card-sc-e4af1aca']:has([class*='styles__EloBlock-sc-e4af1aca'])
+  [class*='styles__Card-sc-e4af1aca']:has([data-faceit-part~='elo-block'])
   > [class*='styles__Pattern-sc-e4af1aca'],
 html.fes-profile-background-enabled.profile-background-season-level-accent
   [class*='styles__EloBlock-sc-e4af1aca']
@@ -5885,7 +5880,7 @@ html.fes-navigation-accents-enabled
 /* Profile game badges: the square takes the accent (the profile's outline color with a
    profile background), the mark the text color, through the #fes-game-badge-ink filter added
    by profile-background.js. That script reads both colors resolved from the probes below (the
-   defs <svg> and the filter) and sets --fes-game-badge-ink on the root: the text color while it
+   defs <svg> and the filter) and sets --fes-game-badge-ink on that <svg>: the text color while it
    keeps 3:1 on the square, else black or white. */
 html.fes-navigation-accents-enabled {
   --fes-game-badge-fill: var(--fes-navigation-accent, #ffffff);
@@ -5946,12 +5941,12 @@ html.fes-navigation-accents-enabled
    unpainted, so the #fes-accent-tint filter (profile-background.js) recolours only what is
    drawn: the accent at the bright end, 40% of it at the dark end. */
 html.fes-navigation-accents-enabled
-  [class*='Desktop__Holder-sc-']:has(> [class*='Desktop__HoverContent-sc-'])::before {
+  [class*='Desktop__Holder-sc-']:has(> [data-faceit-part~='hover-content'])::before {
   filter: url('#fes-accent-tint');
 }
 
 html.fes-navigation-accents-enabled
-  [class*='Desktop__Holder-sc-']:has(> [class*='Desktop__HoverContent-sc-']):hover {
+  [class*='Desktop__Holder-sc-']:has(> [data-faceit-part~='hover-content']):hover {
   border-color: var(--fes-navigation-accent, #ffffff) !important;
 }
 
@@ -5990,14 +5985,14 @@ html.fes-navigation-accents-enabled
 /* The in-match play badge beside that outline follows the same accent. */
 html.fes-navigation-accents-enabled
   [class*='AccountSidebarHolder-sc-']
-  [class*='Tooltip__TriggerContainer-sc-']:has(> [class*='MatchStatusIndicatorWrapper-sc-'])
+  [class*='Tooltip__TriggerContainer-sc-']:has(> [data-faceit-part~='match-status'])
   [class*='Badge__Container-sc-'] {
   background-color: var(--fes-navigation-accent, #ffffff) !important;
 }
 
 html.fes-navigation-accents-enabled
   [class*='AccountSidebarHolder-sc-']
-  [class*='Tooltip__TriggerContainer-sc-']:has(> [class*='MatchStatusIndicatorWrapper-sc-'])
+  [class*='Tooltip__TriggerContainer-sc-']:has(> [data-faceit-part~='match-status'])
   [class*='Badge__Container-sc-']
   [class*='Notification-sc-'] {
   color: var(--fes-navigation-accent-contrast, #060606) !important;
@@ -6178,18 +6173,18 @@ html.fes-navigation-accents-enabled.fes-profile-background-enabled.profile-backg
     [class*='MainNavWrapper-sc-'],
     [class*='MainNavWrapper-sc-']
       :has(
-        [class*='LogoContainer-sc-'],
+        [data-faceit-part~='logo'],
         a[href*='/club/'],
         a[href*='/subscriptions/'],
-        [class*='SelectedGameSelectorButton__Container-sc-']
+        [data-faceit-part~='game-selector']
       )
   )
   > :not(
     :has(
-      [class*='LogoContainer-sc-'],
+      [data-faceit-part~='logo'],
       a[href*='/club/'],
       a[href*='/subscriptions/'],
-      [class*='SelectedGameSelectorButton__Container-sc-']
+      [data-faceit-part~='game-selector']
     )
   ):not(
     [class*='LogoContainer-sc-'],
@@ -6202,16 +6197,16 @@ html.fes-navigation-accents-enabled.fes-profile-background-enabled.profile-backg
     [class*='AccountSidebarHolder-sc-'],
     [class*='AccountSidebarHolder-sc-']
       :has(
-        [class*='SidebarAvatarComponent-sc-'],
-        [class*='Wrapper-sc-b0024b78-1'],
-        [class*='SmallContainer-sc-55c6db1b-0']
+        [data-faceit-part~='account-avatar'],
+        [data-faceit-part~='account-wrapper'],
+        [data-faceit-part~='account-small']
       )
   )
   > :not(
     :has(
-      [class*='SidebarAvatarComponent-sc-'],
-      [class*='Wrapper-sc-b0024b78-1'],
-      [class*='SmallContainer-sc-55c6db1b-0']
+      [data-faceit-part~='account-avatar'],
+      [data-faceit-part~='account-wrapper'],
+      [data-faceit-part~='account-small']
     )
   ):not(
     [class*='SidebarAvatarComponent-sc-'],
@@ -6266,7 +6261,7 @@ html.fes-profile-background-enabled.profile-background-desaturate
    selectors keep its recap and calendar gray without filtering glass hosts. */
 html.fes-profile-background-enabled.profile-background-desaturate
   aside[class*='SecondaryContent-sc-']
-  button:has([class*='RecapOverline-sc-']),
+  button:has([data-faceit-part~='recap']),
 html.fes-profile-background-enabled.profile-background-desaturate
   aside[class*='SecondaryContent-sc-']
   [class*='Cell-sc-']:empty,
@@ -6427,8 +6422,8 @@ html.fes-profile-background-enabled [class*='LastSeasonCard'] {
 html.fes-profile-background-enabled .fes-root + [class*='CardStack-sc-c712ebfd'],
 html.fes-profile-background-enabled
   .fes-root
-  + [class*='Flex-sc-574cca67']:has([class*='CardStack-sc-c712ebfd']),
-html.fes-profile-background-enabled .fes-root + div:has(> [class*='CardStack-sc-c712ebfd']) {
+  + [class*='Flex-sc-574cca67']:has([data-faceit-part~='card-stack']),
+html.fes-profile-background-enabled .fes-root + div:has(> [data-faceit-part~='card-stack']) {
   margin-top: -24px !important;
 }
 
@@ -6438,7 +6433,7 @@ html.fes-profile-background-enabled .fes-root + div:has(> [class*='CardStack-sc-
 html.fes-profile-background-enabled
   .fes-root
   + div:has(> [data-fes-profile-background-team-section='true']):not(
-    :has(> [class*='CardStack-sc-c712ebfd'])
+    :has(> [data-faceit-part~='card-stack'])
   ) {
   margin-top: -24px !important;
 }
@@ -9012,13 +9007,15 @@ html.fes-profile-outline-glow.fes-matchmaking-background-enabled
    navigation card's club rings. */
 html.fes-profile-outline-glow.fes-profile-background-enabled
   [data-fes-profile-background-avatar-card='true']
-  :is([class*='AvatarHolder'], [class*='StyledAvatar']):not(:has(img[class*='AvatarFrame'])) {
+  :is([class*='AvatarHolder'], [class*='StyledAvatar']):not(
+    :has(img[data-faceit-part~='avatar-frame'])
+  ) {
   box-shadow: var(--fes-profile-background-outline-glow-outer, 0 0 #0000) !important;
 }
 
 html.fes-profile-outline-glow.fes-matchmaking-background-enabled
   [data-playercard='true'][class*='styles__Container-sc-da14768-0']
-  [class*='Avatar__AvatarHolder-sc-']:not(:has(img[class*='AvatarFrame'])),
+  [class*='Avatar__AvatarHolder-sc-']:not(:has(img[data-faceit-part~='avatar-frame'])),
 html.fes-profile-outline-glow.fes-profile-background-enabled
   :is(
     [class*='PlacementDot__Ring-sc-b5f6ec5']:has(> svg),
@@ -9158,7 +9155,7 @@ html.fes-profile-outline-glow.fes-profile-background-enabled
    flex: 0 1 400px and --f-space-s edge padding, so content keeps its exact box;
    cards there use the short glow, which fits inside that room. */
 html.fes-profile-outline-glow.fes-lobby-background-enabled
-  [class*='styles__Grid-sc-']:has(> [class*='styles__Column-sc-']) {
+  [class*='styles__Grid-sc-']:has(> [data-faceit-part~='column']) {
   --fes-profile-background-outline-glow: var(--fes-profile-background-outline-glow-row);
   --fes-profile-background-outline-glow-outer: var(--fes-profile-background-outline-glow-row-outer);
   --fes-profile-background-outline-glow-inner: var(--fes-profile-background-outline-glow-row-inner);
@@ -9348,6 +9345,12 @@ html.fes-profile-background-enabled:not(.fes-profile-material-glass)
     background: rgb(255 255 255 / 14%);
     pointer-events: none;
   }
+  /* Without a rim the translucent pill has no edge of its own on a light backdrop. */
+  .fes-profile-glass-scroll-thumb:has(> .fes-profile-glass-scroll-rim[hidden])::before {
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 65%),
+      inset 0 0 0 2px rgb(255 255 255 / 55%);
+  }
   .fes-profile-glass-scroll-rim {
     position: absolute;
     box-sizing: border-box;
@@ -9367,6 +9370,7 @@ html.fes-profile-background-enabled:not(.fes-profile-material-glass)
   .fes-profile-glass-scroll-thumb:focus-visible {
     outline: 2px solid white;
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px #111;
     border-radius: 999px;
   }
   .fes-profile-glass-scroll-thumb:active {
