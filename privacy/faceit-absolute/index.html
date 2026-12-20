@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Privacy Policy for FACEIT ABSOLUTE</title>
+    <meta
+      name="description"
+      content="Privacy policy for FACEIT Absolute: data handled by the extension, storage, retention, your choices and contact information."
+    />
+    <link rel="canonical" href="https://faceit.eelworg.ru/privacy" />
+    <link rel="icon" type="image/png" sizes="128x128" href="/icons/icon128.png?v=73b15acff26d" />
+    <link rel="stylesheet" href="/assets/site-ui-v1/site.css" />
     <style>
       :root {
         color-scheme: light dark;
@@ -54,9 +61,22 @@
     </style>
   </head>
   <body>
+    <header class="site-header policy-header">
+      <a
+        class="brand"
+        href="/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="FACEIT Absolute — home"
+        ><img src="/icons/icon128.png?v=73b15acff26d" width="40" height="40" alt="" /><span
+          class="brand-copy"
+          >ABSOLUTE<small>FACEIT EXTENSION</small></span
+        ></a
+      >
+    </header>
     <main>
       <h1>Privacy Policy for FACEIT ABSOLUTE</h1>
-      <p class="updated">Last updated: September 10, 2026</p>
+      <p class="updated">Last updated: December 14, 2026</p>
 
       <p>
         FACEIT ABSOLUTE is a browser extension that adds FACEIT CS2 profile, lobby, map, match, and
@@ -68,6 +88,14 @@
       <p>
         The extension reads page context only on the FACEIT and FACEIT ABSOLUTE pages listed in its
         Chrome manifest. It does not monitor general browsing history.
+      </p>
+
+      <p>
+        The AMO-specific consent rules below apply to Firefox Add-ons packages that declare
+        Firefox's built-in optional technical and interaction data permission. Earlier packages
+        without this permission follow the general reporting behavior described here, including
+        enabled-by-default automatic error reports and a removal page. Updating this policy does not
+        itself update an installed or store-distributed extension package.
       </p>
 
       <h2>Data the Extension Handles</h2>
@@ -92,15 +120,62 @@
         <li>
           <strong>Service and reliability data:</strong> a randomly generated extension client ID,
           extension version, detected FACEIT nickname or player ID, profile background settings,
-          installation and last-seen timestamps, and the IP address used to contact the FACEIT
-          ABSOLUTE backend. While a FACEIT page is in use, the extension sends a service heartbeat
-          no more than once per hour unless the detected account changes.
+          installation and last-seen timestamps, the country code of the installation request, the
+          IP address used to contact the FACEIT ABSOLUTE backend, and two language codes: the
+          browser interface language (for example <code>de</code>) and the language selected in the
+          extension. While a FACEIT page is in use, that page sends a service heartbeat no more than
+          once per hour unless the detected account changes. In the AMO build, heartbeats also
+          require the optional Firefox consent described below.
+        </li>
+        <li>
+          <strong>Uninstall feedback:</strong> supported non-AMO builds open a removal page that
+          reports removal when it loads, even if you skip the optional survey. The survey stores
+          your selected reason, comment and contact details with the registered removal time,
+          response time, removal request IP, browser, and last reported extension version. The
+          FACEIT player ID and nickname are included only after a confirmed account connection.
+          Before removal, current builds keep a rolling server snapshot of up to 32 sanitized
+          diagnostic events containing timestamps, event categories, statuses, versions, numeric
+          counters and allowlisted operational details, together with coverage and capture time.
+          Free-form log messages, URLs, cookies, authentication tokens and unapproved details are
+          excluded. Old or offline installations may have no available snapshot.
+        </li>
+        <li>
+          <strong>Firefox Add-ons technical-data consent:</strong> in the AMO build, automatic error
+          reports, diagnostic attachments, environment metadata and activity heartbeats require
+          Firefox's optional technical and interaction data permission. Without it, these
+          transmissions are disabled. You can change this permission in Firefox's add-on settings or
+          the automatic-report switch. Essential registration and account authentication remain
+          available, and you can still send a feedback message and contact details without automatic
+          diagnostic attachments. The AMO build does not automatically open a removal-feedback page
+          after uninstall.
         </li>
         <li>
           <strong>Data you submit:</strong> profile background images and settings, optional
           profile-library submissions, demo files and their filenames, types, sizes, parsed results
           and processing metrics, and feedback messages with any optional contact details and
-          diagnostics you choose to send.
+          diagnostics that may be attached automatically when you send feedback, subject to the AMO
+          consent described above.
+        </li>
+        <li>
+          <strong>Profile-library reports:</strong> when you report a background in the public
+          profile library, the backend stores your FACEIT player ID, the reported library item, the
+          reason you selected from a fixed list, the report time, and the moderation status, review
+          time and reviewer. Reports contain no free-form text. One report per item and account is
+          kept, and at most ten new reports per account are accepted per hour.
+        </li>
+        <li>
+          <strong>Automatic error reports:</strong> reporting of supported extension errors is
+          enabled by default outside the Firefox Add-ons (AMO) build unless you have turned it off.
+          In the AMO build, reports require the optional Firefox consent described above. Reports
+          help diagnose and fix bugs. They contain an error code, packaged module and line number,
+          extension/build and browser versions, coarse page type, selected feature settings, and a
+          bounded, sanitized diagnostic history. Reports exclude raw error messages and stacks,
+          URLs, page content, account/player identifiers, and authentication tokens. The service
+          authenticates reports using the installation's existing random identifier and credential;
+          reports are associated with that installation and are not anonymous. The backend also
+          receives the connection IP for rate limiting. The credential is not stored in incident
+          samples. At most five attempts per installation are made in 24 hours, at most one per
+          error signature, with a maximum report size of 16 KiB and no automatic retries.
         </li>
         <li>
           <strong>Premium purchase data:</strong> the selected tariff, price, internal order ID,
@@ -151,16 +226,24 @@
         </li>
       </ul>
       <p>
-        Authorized project administrators may review user-submitted feedback, diagnostics,
-        profile-library submissions, and records needed for support, moderation, security, or abuse
-        prevention. A profile customization becomes publicly visible only when it is published to
-        the public profile library or applied to a public FACEIT profile.
+        Authorized project administrators may review user-submitted feedback, manual and automatic
+        diagnostics, profile-library submissions and reports, and records needed for support,
+        moderation, security, or abuse prevention. A profile customization becomes publicly visible
+        only when it is published to the public profile library or applied to a public FACEIT
+        profile.
       </p>
       <p>We do not sell user data or share it with advertising platforms or data brokers.</p>
       <p>We do not use user data for advertising, lending, or creditworthiness decisions.</p>
 
       <h2>Storage and Retention</h2>
       <ul>
+        <li>
+          Automatic incident groups expire after 30 days without a new accepted report, and
+          duplicate-prevention receipts expire after 30 days. Expired records are hidden on reads
+          and physically removed on the next successful intake. Each group retains at most three
+          samples; a continuously reported group can retain these samples longer than 30 days.
+          Disabling automatic reporting stops new submissions; it does not delete earlier reports.
+        </li>
         <li>
           Settings, notes, diagnostics, authentication state, and caches are stored in the browser's
           extension storage or extension-scoped IndexedDB. They remain until replaced, cleared,
@@ -178,8 +261,23 @@
           currently have no fixed automatic deletion period.
         </li>
         <li>
-          The backend keeps the most recent IP address received with each extension heartbeat.
-          Feedback stores the submission IP and is limited to the latest 100 feedback records.
+          The backend keeps the most recent IP address received with each extension heartbeat. When
+          an installation is registered with technical data (in the AMO build, only with the
+          optional consent), the backend stores only the two-letter country code of the request
+          address, not the address itself. For aggregate statistics visible only to the developer,
+          the backend derives countries with a local copy of the DB-IP IP to Country Lite database:
+          from the heartbeat address or, for an installation that never sent a heartbeat, from the
+          removal request address or the stored installation country; addresses are not sent to a
+          geolocation service. In-extension feedback stores the submission IP and is limited to the
+          latest 100 feedback records. Uninstall survey responses and their removal snapshots are
+          stored separately, with one response per installation and currently no fixed automatic
+          deletion period. A later retry does not replace the first response or removal timestamp.
+        </li>
+        <li>
+          Profile-library reports stay open until a moderator reviews them. A reviewed report is
+          deleted automatically 180 days after its review; until then a repeated report of the same
+          item shows that it was already reviewed. Reports are also deleted together with the
+          reported library item.
         </li>
         <li>
           Active profile customizations can be deleted by the connected user. Profile revision,
@@ -206,24 +304,72 @@
       <p>
         New installations report a random extension-instance identifier, installation and first-use
         times, and optional confirmed FACEIT connection. A welcome page opens once after
-        installation to associate the last eligible referral source. FACEIT login is not required.
-        Activity on FACEIT is recorded only while the extension is enabled; daily activity records
-        are limited to the first 14 days after first use. We also retain the latest activity time to
-        report use during the past 14 days. On removal, supported browsers open a confirmation page
-        that reports the removal with a separate token restricted to this signal; this token does
-        not grant access to the extension or account. Removal counts depend on this page reaching
-        our service. We retain the source association and these bounded records for source-level
-        reports; no automatic deletion period is currently defined for instance records. These
-        counts describe extension instances, not unique people. The collection does not include
-        browsing history from other websites. The service owner can view known FACEIT nicknames for
-        attributed installations after confirmed account connection, using the existing client
-        record. Installations without a known nickname are shown separately. This list is not
-        public. Removing the extension removes its local referral identifier but does not
-        automatically delete server records.
+        installation to associate eligible referral sources. FACEIT login is not required. Activity
+        on FACEIT is recorded only while the extension is enabled and, in the AMO build, the
+        optional Firefox consent is granted; daily activity records are limited to the first 14 days
+        after first use. We also retain the latest activity time to report use during the past 14
+        days. On removal, supported non-AMO builds open a confirmation page that reports removal on
+        page load, even if the optional survey is skipped, with a separate token restricted to this
+        signal; this token does not grant access to the extension or account. Removal counts depend
+        on this page reaching our service. We retain the source association and these bounded
+        records for source-level reports; no automatic deletion period is currently defined for
+        instance records. These counts describe extension instances, not unique people. The
+        collection does not include browsing history from other websites. The service owner can view
+        known FACEIT nicknames for attributed installations after confirmed account connection,
+        using the existing client record. Installations without a known nickname are shown
+        separately. This list is not public. Removing the extension removes its local referral
+        identifier but does not automatically delete server records.
+      </p>
+
+      <p>
+        Installation reporting also records the package distribution channel (Chrome Web Store,
+        Firefox Add-ons, GitHub, development, or unknown) and browser separately from referral
+        links. The original installation channel is retained across updates; the current package
+        channel may change. Existing installations without this history remain unknown. Package
+        labels describe the intended distribution and do not prove which website supplied a copied
+        file. Channel reports use the existing random instance identifier, with no additional
+        identifier. Inactivity is not treated as removal; removal statistics count received signals
+        only.
+      </p>
+
+      <p>
+        For new tracked installations we retain the first and last eligible source within the 30
+        days before installation, together with placement, language and chosen download destination.
+        Aggregate daily click totals are retained after raw visit identifiers expire. On a confirmed
+        FACEIT connection we retain a unique FACEIT account identifier, first connection time and
+        its acquisition attribution to avoid counting reinstalls and other browsers as new
+        registrations. Previously known accounts are excluded from new-registration counts. There is
+        no automatic deletion period for this deduplication record. These reports are owner-only;
+        they count accounts and extension instances, not verified unique people. Historical unknown
+        sources are not reconstructed, and moving to another browser or device can leave the source
+        unknown.
+      </p>
+
+      <p>
+        To understand account connection and removal, supported installations retain the latest
+        observed login state, whether a connection attempt was recorded, whether a background try-on
+        preview was shown without a FACEIT connection, its observation time, and a bounded outcome
+        such as unfinished login, error, sign-out or invalid session. These records contain no
+        passwords, session tokens or free-form error messages. For tracked installations, successful
+        server-confirmed logins retain the first connection time for each installation and FACEIT
+        account; signing in again does not reset it. On the first received removal signal we freeze
+        the last known state and whether the account has a saved profile background. Reports
+        distinguish removals before and after 24 hours from connection. Missing observations and
+        older history remain unknown; received signals do not establish the exact time of removal or
+        prove that a background was displayed. Current Firefox Add-ons builds do not register
+        removal pages. In the AMO build, optional lifecycle observations require Firefox's technical
+        and interaction data consent. These owner-only records use the existing instance identifier
+        and have no automatic deletion period.
       </p>
 
       <h2>Your Choices</h2>
       <ul>
+        <li>
+          Turn automatic error reporting off or on using “Automatic error reports” in the
+          extension's Information tab. The “Diagnostics enabled” notice opens that setting. An
+          explicit off setting is preserved across extension updates. Manual feedback remains
+          available when automatic reporting is off.
+        </li>
         <li>Optional uploads, profile-library publication, and feedback require a user action.</li>
         <li>FACEIT account connection can be disconnected from the extension.</li>
         <li>Local notes, settings, logs, and other extension data can be cleared from Chrome.</li>
@@ -266,8 +412,11 @@
       <h2>Contact</h2>
       <p>
         For privacy questions or requests, contact
-        <a href="https://t.me/faceitabsolutesupport_bot">@faceitabsolutesupport_bot</a> on Telegram.
-        Do not send passwords, authentication tokens, demo files, or other sensitive data.
+        <a href="https://t.me/faceitabsolutesupport_bot" target="_blank" rel="noopener noreferrer"
+          >@faceitabsolutesupport_bot</a
+        >
+        on Telegram. Do not send passwords, authentication tokens, demo files, or other sensitive
+        data.
       </p>
     </main>
   </body>
