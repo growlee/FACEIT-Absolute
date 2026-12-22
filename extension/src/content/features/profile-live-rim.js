@@ -186,7 +186,7 @@
   }
 
   function update(options) {
-    const { layer, enabled, hasBackground } = options;
+    const { layer, enabled, hasBackground, beforeWrite, afterWrite } = options;
 
     if (
       namespace.matchPowerSaving?.isActive() ||
@@ -198,7 +198,7 @@
 
       return;
     }
-    current = options;
+    current = { layer, enabled, hasBackground };
     if (!geometryObserver && globalThis.ResizeObserver) {
       geometryObserver = new ResizeObserver(queueGeometry);
       globalThis.addEventListener?.('scroll', queueGeometryFrame, true);
@@ -250,6 +250,8 @@
     const strength = (element) => (isPanel(element) ? panelStrength : cardStrength);
     const edgeActive = width > 0 && opacity > 0;
 
+    const toRemove = [];
+
     for (const [element, parts] of surfaces) {
       if (
         !candidates.has(element) ||
@@ -276,9 +278,13 @@
         hasBackdropRoot(element) ||
         !(edgeActive || strength(element) > 0)
       ) {
-        remove(element, parts);
+        toRemove.push([element, parts]);
       }
     }
+    for (const [element, parts] of toRemove) remove(element, parts);
+
+    // Phase 1 (read-only): evaluate candidate geometry and computed styles before any DOM writes.
+    const toAdd = [];
 
     for (const element of candidates) {
       if (surfaces.has(element) || !(edgeActive || strength(element) > 0)) continue;
@@ -297,10 +303,40 @@
 
       if (rect.width < 24 || rect.height < 24) continue;
       const style = getComputedStyle(element);
+      const rowStyle = row ? getComputedStyle(row) : null;
 
-      if (row && (style.display !== 'table-cell' || getComputedStyle(row).display !== 'table-row'))
-        continue;
+      if (row && (style.display !== 'table-cell' || rowStyle.display !== 'table-row')) continue;
 
+      toAdd.push({
+        element,
+        row,
+        cells: row ? [...row.children] : [],
+        category: categories.get(element),
+        surfaceStrength: strength(element),
+        panel: isPanel(element),
+        background: row ? rowStyle.background : style.background,
+        position: style.position === 'static' ? 'relative' : style.position,
+        zIndex: style.zIndex === 'auto' ? '0' : style.zIndex,
+        borders: ['Top', 'Right', 'Bottom', 'Left'].map(
+          (side) => Number.parseFloat(style[`border${side}Width`]) || 0
+        ),
+      });
+    }
+
+    // Phase 2 (write-only): attach fill/rim nodes and inline properties without reading layout.
+    for (const plan of toAdd) {
+      const {
+        element,
+        row,
+        cells,
+        category,
+        surfaceStrength,
+        panel,
+        background,
+        position,
+        zIndex,
+        borders,
+      } = plan;
       const properties = new Map();
       const set = (name, value) => {
         if (!properties.has(name))
@@ -319,24 +355,19 @@
       rim.setAttribute('aria-hidden', 'true');
       // Keep the original background paint inside the edge, without a backdrop
       // filter on the panel or its content. No pseudo-element is appropriated.
-      fill.style.background = row ? getComputedStyle(row).background : style.background;
-      fill.setAttribute('data-fes-profile-glass-strength', String(strength(element)));
-      fill.style.setProperty('--fes-live-glass-strength', String(strength(element)));
+      fill.style.background = background;
+      fill.setAttribute('data-fes-profile-glass-strength', String(surfaceStrength));
+      fill.style.setProperty('--fes-live-glass-strength', String(surfaceStrength));
       fill.style.setProperty(
         '--fes-live-glass-rgb',
-        `var(--fes-profile-glass-${isPanel(element) ? 'panel' : 'card'}-rgb, 18, 18, 18)`
+        `var(--fes-profile-glass-${panel ? 'panel' : 'card'}-rgb, 18, 18, 18)`
       );
-      const fullMaterial = glass && strength(element) > 0;
+      const fullMaterial = glass && surfaceStrength > 0;
 
       if (fullMaterial) rim.setAttribute('data-fes-profile-glass-material', 'true');
       rim.hidden = !edgeActive;
-      set('--fes-live-position', style.position === 'static' ? 'relative' : style.position);
-      const zIndex = style.zIndex === 'auto' ? '0' : style.zIndex;
-
+      set('--fes-live-position', position);
       set('--fes-live-z-index', row ? 'auto' : zIndex);
-      const borders = ['Top', 'Right', 'Bottom', 'Left'].map(
-        (side) => Number.parseFloat(style[`border${side}Width`]) || 0
-      );
       const edge = edgeActive ? 'var(--fes-profile-glass-edge-width, 2px)' : '0px';
       // The rim extends over native borders; expose only its remaining inner
       // width to the real backdrop, rather than painting the fill beneath it.
@@ -349,7 +380,7 @@
       if (row) {
         row.setAttribute(ROW, 'true');
         geometryObserver?.observe(row);
-        for (const cell of row.children) {
+        for (const cell of cells) {
           cell.setAttribute(CELL, 'true');
           geometryObserver?.observe(cell);
         }
@@ -362,25 +393,29 @@
         rim,
         properties,
         signature,
-        category: categories.get(element),
-        strength: strength(element),
+        category,
+        strength: surfaceStrength,
         fullMaterial,
         row,
-        cells: row ? [...row.children] : [],
+        cells,
         edgeWidth: width,
         edgeStrength: opacity,
         borders,
       });
     }
-    syncGeometry();
+    syncGeometry(beforeWrite, afterWrite);
   }
 
-  function syncGeometry() {
+  function syncGeometry(beforeWrite, afterWrite) {
     settledGeometry = '';
     // Only the child silhouette is removed from parent paint. Expanding holes
     // for blur kernels exposes a visible raw-backdrop halo outside the child.
     // Luminance masking unions overlapping cutouts without double filtering or
     // introducing a backdrop root on any content-owning ancestor.
+    // Phase 1 (read-only): measure every surface, row, rim and direct child surface once.
+    const surfaceKeys = [...surfaces.keys()];
+    const plans = [];
+
     for (const [element, parts] of surfaces) {
       const hostBox = element.getBoundingClientRect();
       // DOM rectangles include zoom/transforms; filter dimensions use local CSS px.
@@ -397,14 +432,13 @@
       // offsetWidth rounds fractional table columns, amplifying that error over
       // a whole row. Computed border-box width retains subpixel precision.
       const scale = localWidth > 0 ? hostBox.width / localWidth : 1;
-      let rowRadius = 0;
+      let rowGeom = null;
 
       if (parts.row) {
         const box = parts.row.getBoundingClientRect();
         const firstStyle = getComputedStyle(parts.cells[0]);
         const lastStyle = getComputedStyle(parts.cells.at(-1));
-
-        rowRadius = Math.max(
+        const rowRadius = Math.max(
           ...['TopLeft', 'BottomLeft'].map(
             (corner) => Number.parseFloat(firstStyle[`border${corner}Radius`]) || 0
           ),
@@ -419,74 +453,29 @@
           ((box.top || 0) - (hostBox.top || 0)) / scale -
           (Number.parseFloat(hostStyle.borderTopWidth) || 0);
 
-        for (const [paint, inset] of [
-          [parts.rim, 0],
-          [parts.fill, parts.rim.hidden ? 0 : parts.edgeWidth],
-        ]) {
-          paint.style.inset = 'auto';
-          paint.style.left = `${left + inset}px`;
-          paint.style.top = `${top + inset}px`;
-          paint.style.width = `${Math.max(0, box.width / scale - inset * 2)}px`;
-          paint.style.height = `${Math.max(0, box.height / scale - inset * 2)}px`;
-          paint.style.borderRadius = `${Math.max(0, rowRadius - inset)}px`;
-        }
+        rowGeom = {
+          box,
+          rowRadius,
+          left,
+          top,
+          width: box.width / scale,
+          height: box.height / scale,
+        };
       }
       const rimBox = parts.rim.getBoundingClientRect();
       const rimStyle = getComputedStyle(parts.rim);
-      const opticalWidth = parts.row
-        ? Number.parseFloat(parts.rim.style.width)
-        : rimBox.width / scale;
-      const opticalHeight = parts.row
-        ? Number.parseFloat(parts.rim.style.height)
-        : rimBox.height / scale;
+      const opticalWidth = rowGeom ? Math.max(0, rowGeom.width) : rimBox.width / scale;
+      const opticalHeight = rowGeom ? Math.max(0, rowGeom.height) : rimBox.height / scale;
       const radiusValue = rimStyle.borderTopLeftRadius || rimStyle.borderRadius || '0';
       const rimRadius = radiusValue.endsWith('%')
         ? (Number.parseFloat(radiusValue) * Math.min(opticalWidth, opticalHeight)) / 100
         : Number.parseFloat(radiusValue) || 0;
-      const opticalRadius = parts.row ? rowRadius : rimRadius;
-
-      const opticalInset =
-        namespace.profileGlassOptics?.update(parts.rim, {
-          width: opticalWidth,
-          height: opticalHeight,
-          radius: opticalRadius,
-          // A bevel needs room for a continuous displacement field. The stored
-          // width still controls its narrow tint contour, not the inward lens.
-          edgeWidth: Math.min(12, parts.edgeWidth * 4),
-          baseEdgeWidth: parts.edgeWidth,
-          strength: parts.rim.hidden ? 0 : parts.edgeStrength,
-        }) ?? parts.edgeWidth;
-      // Glass owns one full-size filtered plane. Cutting the fill back by the
-      // bevel width creates an abrupt clear band around the darker interior.
-      // The rim now contributes only its narrow tint/highlight on that plane.
-      const inset = parts.rim.hidden || parts.fullMaterial ? 0 : opticalInset;
-
-      parts.fill.style.setProperty(
-        '--fes-profile-glass-refraction',
-        parts.fullMaterial
-          ? parts.rim.style.getPropertyValue('--fes-profile-glass-refraction') || 'blur(0px)'
-          : 'blur(0px)'
-      );
-
-      parts.rim.style.padding = `${opticalInset}px`;
-      if (parts.row) {
-        parts.fill.style.left = `${Number.parseFloat(parts.rim.style.left) + inset}px`;
-        parts.fill.style.top = `${Number.parseFloat(parts.rim.style.top) + inset}px`;
-        parts.fill.style.width = `${Math.max(0, opticalWidth - inset * 2)}px`;
-        parts.fill.style.height = `${Math.max(0, opticalHeight - inset * 2)}px`;
-        parts.fill.style.borderRadius = `${Math.max(0, rowRadius - inset)}px`;
-      } else {
-        parts.fill.style.inset = parts.borders
-          .map((border) => `${parts.fullMaterial ? -border : Math.max(0, inset - border)}px`)
-          .join(' ');
-        parts.fill.style.borderRadius = `${Math.max(0, opticalRadius - inset)}px`;
-      }
-      const rect = parts.fill.getBoundingClientRect();
-      const descendants = [...surfaces.keys()].filter(
+      const opticalRadius = rowGeom ? rowGeom.rowRadius : rimRadius;
+      const descendants = surfaceKeys.filter(
         (child) =>
           child !== element && child.parentElement?.closest(`[${SURFACE}='true']`) === element
       );
-      const holes = [];
+      const childMetrics = [];
 
       for (const child of descendants) {
         const box = (surfaces.get(child).row || child).getBoundingClientRect();
@@ -507,6 +496,117 @@
             Math.min(box.height / 2, radius(values[1] || values[0], box.height)),
           ];
         });
+
+        childMetrics.push({ box, corners });
+      }
+      plans.push({
+        element,
+        parts,
+        hostBox,
+        scale,
+        rowGeom,
+        opticalWidth,
+        opticalHeight,
+        opticalRadius,
+        childMetrics,
+      });
+    }
+
+    // Phase 2 (write-only + single batched SVG defs append): apply geometry, optics and masks.
+    const pendingDefs = [];
+
+    beforeWrite?.(pendingDefs);
+
+    for (const plan of plans) {
+      const {
+        parts,
+        hostBox,
+        scale,
+        rowGeom,
+        opticalWidth,
+        opticalHeight,
+        opticalRadius,
+        childMetrics,
+      } = plan;
+
+      if (rowGeom) {
+        for (const [paint, inset] of [
+          [parts.rim, 0],
+          [parts.fill, parts.rim.hidden ? 0 : parts.edgeWidth],
+        ]) {
+          paint.style.inset = 'auto';
+          paint.style.left = `${rowGeom.left + inset}px`;
+          paint.style.top = `${rowGeom.top + inset}px`;
+          paint.style.width = `${Math.max(0, rowGeom.width - inset * 2)}px`;
+          paint.style.height = `${Math.max(0, rowGeom.height - inset * 2)}px`;
+          paint.style.borderRadius = `${Math.max(0, rowGeom.rowRadius - inset)}px`;
+        }
+      }
+      const opticalInset =
+        namespace.profileGlassOptics?.update(parts.rim, {
+          width: opticalWidth,
+          height: opticalHeight,
+          radius: opticalRadius,
+          // A bevel needs room for a continuous displacement field. The stored
+          // width still controls its narrow tint contour, not the inward lens.
+          edgeWidth: Math.min(12, parts.edgeWidth * 4),
+          baseEdgeWidth: parts.edgeWidth,
+          strength: parts.rim.hidden ? 0 : parts.edgeStrength,
+          deferAppend: pendingDefs,
+        }) ?? parts.edgeWidth;
+      // Glass owns one full-size filtered plane. Cutting the fill back by the
+      // bevel width creates an abrupt clear band around the darker interior.
+      // The rim now contributes only its narrow tint/highlight on that plane.
+      const inset = parts.rim.hidden || parts.fullMaterial ? 0 : opticalInset;
+
+      parts.fill.style.setProperty(
+        '--fes-profile-glass-refraction',
+        parts.fullMaterial
+          ? parts.rim.style.getPropertyValue('--fes-profile-glass-refraction') || 'blur(0px)'
+          : 'blur(0px)'
+      );
+      parts.rim.style.padding = `${opticalInset}px`;
+
+      let rect;
+
+      if (rowGeom) {
+        const fillLeft = rowGeom.left + inset;
+        const fillTop = rowGeom.top + inset;
+        const fillWidth = Math.max(0, opticalWidth - inset * 2);
+        const fillHeight = Math.max(0, opticalHeight - inset * 2);
+
+        parts.fill.style.left = `${fillLeft}px`;
+        parts.fill.style.top = `${fillTop}px`;
+        parts.fill.style.width = `${fillWidth}px`;
+        parts.fill.style.height = `${fillHeight}px`;
+        parts.fill.style.borderRadius = `${Math.max(0, rowGeom.rowRadius - inset)}px`;
+        rect = {
+          left: (rowGeom.box.left || 0) + inset * scale,
+          top: (rowGeom.box.top || 0) + inset * scale,
+          width: fillWidth * scale,
+          height: fillHeight * scale,
+        };
+      } else {
+        const padTop = parts.fullMaterial ? 0 : Math.max(parts.borders[0], inset);
+        const padRight = parts.fullMaterial ? 0 : Math.max(parts.borders[1], inset);
+        const padBottom = parts.fullMaterial ? 0 : Math.max(parts.borders[2], inset);
+        const padLeft = parts.fullMaterial ? 0 : Math.max(parts.borders[3], inset);
+
+        parts.fill.style.inset = parts.borders
+          .map((border) => `${parts.fullMaterial ? -border : Math.max(0, inset - border)}px`)
+          .join(' ');
+        parts.fill.style.borderRadius = `${Math.max(0, opticalRadius - inset)}px`;
+        rect = {
+          left: (hostBox.left || 0) + padLeft * scale,
+          top: (hostBox.top || 0) + padTop * scale,
+          width: Math.max(0, (hostBox.width || 0) - (padLeft + padRight) * scale),
+          height: Math.max(0, (hostBox.height || 0) - (padTop + padBottom) * scale),
+        };
+      }
+
+      const holes = [];
+
+      for (const { box, corners } of childMetrics) {
         const left = box.left - rect.left;
         const top = box.top - rect.top;
         const right = left + box.width;
@@ -531,6 +631,16 @@
         parts.fill.style.maskMode = mask ? 'luminance' : '';
         parts.fill.style.maskSize = mask ? '100% 100%' : '';
         parts.fill.style.maskRepeat = mask ? 'no-repeat' : '';
+      }
+    }
+    try {
+      afterWrite?.(pendingDefs);
+    } finally {
+      if (pendingDefs.length) {
+        const fragment = document.createDocumentFragment();
+
+        fragment.append(...pendingDefs);
+        document.documentElement.append(fragment);
       }
     }
   }

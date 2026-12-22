@@ -160,24 +160,35 @@
     state.listeners.push(() => target.removeEventListener(name, safeHandler, options));
   }
 
-  function geometry() {
+  function geometry(deferCommit = false) {
     const current = state;
+    const empty = deferCommit ? null : false;
 
-    if (!current) return false;
+    if (!current) return empty;
     const { container, layer, track, thumb, rim } = current;
 
     if (!layer.isConnected || !container.isConnected) {
       clear();
 
-      return false;
+      return empty;
     }
-    if (!supported() || locked(container)) return suspend();
+    if (!supported() || locked(container)) {
+      suspend();
+
+      return empty;
+    }
     const rootStyle = getComputedStyle(document.documentElement);
 
-    rim.hidden = !(
+    const rimHidden = !(
       Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-width') || '0') > 0 &&
       Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-strength') || '0') > 0
     );
+    const baseEdgeWidth = Math.min(
+      3,
+      Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-width')) || 0
+    );
+    const edgeStrength =
+      Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-strength')) || 0;
     const fullscreenBackdrop = document.querySelector(
       '[data-fes-profile-background-fullscreen-backdrop]'
     );
@@ -192,7 +203,9 @@
       layer.querySelector('[data-fes-profile-background-backdrop]');
 
     if (!backdrop?.isConnected) {
-      return suspend();
+      suspend();
+
+      return empty;
     }
     // Preserve native canvas bounds for cropped image hosts, including the
     // legacy descendant backdrop. Video uses the same canvas-sized surface.
@@ -219,7 +232,9 @@
     const max = Math.max(0, container.scrollHeight - container.clientHeight);
 
     if (!max || height < 40 || right - left < 24) {
-      return suspend();
+      suspend();
+
+      return empty;
     }
     const length = Math.min(
       height,
@@ -228,69 +243,70 @@
     const travel = Math.max(0, height - length);
     const value = Math.min(max, Math.max(0, container.scrollTop));
 
-    current.metrics = { max, travel, length, top: top + 4, height };
-    track.style.top = `${top + 4}px`;
-    track.style.left = `${right - 24}px`;
-    track.style.height = `${height}px`;
-    thumb.style.height = `${length}px`;
-    thumb.style.transform = `translateY(${travel ? (value / max) * travel : 0}px)`;
-    thumb.setAttribute('aria-valuemax', String(max));
-    thumb.setAttribute('aria-valuenow', String(Math.round(value)));
-    // Resume only after a usable background/viewport/overflow was established.
-    // The detached track retains its handlers while ON, but is never focusable.
-    if (!track.isConnected) container.append(track);
-    // Do not suppress a native control until the styled overlay has measurable geometry.
-    let measured = track.getBoundingClientRect();
+    const commit = (pendingDefs) => {
+      if (state !== current || !layer.isConnected || !container.isConnected) return false;
+      rim.hidden = rimHidden;
+      current.metrics = { max, travel, length, top: top + 4, height };
+      track.style.top = `${top + 4}px`;
+      track.style.left = `${right - 24}px`;
+      track.style.height = `${height}px`;
+      thumb.style.height = `${length}px`;
+      thumb.style.transform = `translateY(${travel ? (value / max) * travel : 0}px)`;
+      thumb.setAttribute('aria-valuemax', String(max));
+      thumb.setAttribute('aria-valuenow', String(Math.round(value)));
+      // Resume only after a usable background/viewport/overflow was established.
+      // The detached track retains its handlers while ON, but is never focusable.
+      if (!track.isConnected) container.append(track);
+      // Do not suppress a native control until the styled overlay has measurable geometry.
+      let measured = track.getBoundingClientRect();
 
-    // FACEIT's CanvasHolder uses contain: layout paint, so a fixed descendant
-    // is positioned from that padding box rather than the viewport. Keep the
-    // overlay in its native scroller for wheel/touch chaining, but correct the
-    // containing-block translation before suppressing the native scrollbar.
-    const offsetX = measured.left - (right - 24);
-    const offsetY = measured.top - (top + 4);
+      // FACEIT's CanvasHolder uses contain: layout paint, so a fixed descendant
+      // is positioned from that padding box rather than the viewport. Keep the
+      // overlay in its native scroller for wheel/touch chaining, but correct the
+      // containing-block translation before suppressing the native scrollbar.
+      const offsetX = measured.left - (right - 24);
+      const offsetY = measured.top - (top + 4);
 
-    if (Math.abs(offsetX) > 0.5 || Math.abs(offsetY) > 0.5) {
-      track.style.left = `${right - 24 - offsetX}px`;
-      track.style.top = `${top + 4 - offsetY}px`;
-      measured = track.getBoundingClientRect();
-    }
+      if (Math.abs(offsetX) > 0.5 || Math.abs(offsetY) > 0.5) {
+        track.style.left = `${right - 24 - offsetX}px`;
+        track.style.top = `${top + 4 - offsetY}px`;
+        measured = track.getBoundingClientRect();
+      }
 
-    if (
-      getComputedStyle(track).position !== 'fixed' ||
-      measured.width < 20 ||
-      measured.width > 28 ||
-      Math.abs(measured.height - height) > 2 ||
-      Math.abs(measured.left - (right - 24)) > 2 ||
-      Math.abs(measured.top - (top + 4)) > 2 ||
-      !thumb.setPointerCapture
-    ) {
-      return suspend();
-    }
-    if (rim.hidden) namespace.profileGlassOptics?.remove(rim);
-    else {
-      const rimStyle = getComputedStyle(rim);
-      const rimWidth = Number.parseFloat(rimStyle.width) || 8;
-      const rimHeight = Number.parseFloat(rimStyle.height) || length;
+      if (
+        getComputedStyle(track).position !== 'fixed' ||
+        measured.width < 20 ||
+        measured.width > 28 ||
+        Math.abs(measured.height - height) > 2 ||
+        Math.abs(measured.left - (right - 24)) > 2 ||
+        Math.abs(measured.top - (top + 4)) > 2 ||
+        !thumb.setPointerCapture
+      ) {
+        return suspend();
+      }
+      if (rim.hidden) namespace.profileGlassOptics?.remove(rim);
+      else {
+        const rimStyle = getComputedStyle(rim);
+        const rimWidth = Number.parseFloat(rimStyle.width) || 8;
+        const rimHeight = Number.parseFloat(rimStyle.height) || length;
+        const opticalInset = namespace.profileGlassOptics?.update(rim, {
+          width: rimWidth,
+          height: rimHeight,
+          radius: rimWidth / 2,
+          edgeWidth: baseEdgeWidth * 4,
+          baseEdgeWidth,
+          strength: edgeStrength,
+          deferAppend: pendingDefs,
+        });
 
-      const baseEdgeWidth = Math.min(
-        3,
-        Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-width')) || 0
-      );
-      const opticalInset = namespace.profileGlassOptics?.update(rim, {
-        width: rimWidth,
-        height: rimHeight,
-        radius: rimWidth / 2,
-        edgeWidth: baseEdgeWidth * 4,
-        baseEdgeWidth,
-        strength:
-          Number.parseFloat(rootStyle.getPropertyValue('--fes-profile-glass-edge-strength')) || 0,
-      });
+        rim.style.padding = `${opticalInset ?? baseEdgeWidth}px`;
+      }
+      container.setAttribute(ACTIVE, current.id);
 
-      rim.style.padding = `${opticalInset ?? baseEdgeWidth}px`;
-    }
-    container.setAttribute(ACTIVE, current.id);
+      return true;
+    };
 
-    return true;
+    return deferCommit ? commit : commit();
   }
 
   function schedule() {
@@ -327,10 +343,10 @@
   /**
    * Update the scrollbar for the current profile layer.
    *
-   * @param {{layer?: HTMLElement, enabled?: boolean, hasBackground?: boolean}} options Current surface.
-   * @returns {boolean} Whether a visible scrollbar is available.
+   * @param {{layer?: HTMLElement, enabled?: boolean, hasBackground?: boolean, deferCommit?: boolean}} options Current surface.
+   * @returns {boolean|((pendingDefs?: Element[]) => boolean)|null} Visibility flag, or deferred commit callback/null when `deferCommit` is true.
    */
-  function update({ layer, enabled, hasBackground } = {}) {
+  function update({ layer, enabled, hasBackground, deferCommit = false } = {}) {
     try {
       if (
         namespace.matchPowerSaving?.isActive() ||
@@ -340,20 +356,20 @@
       ) {
         clear();
 
-        return false;
+        return deferCommit ? null : false;
       }
       const container = discover(layer);
 
       if (!container) {
         clear();
 
-        return false;
+        return deferCommit ? null : false;
       }
       if (state?.container === container && state.layer === layer) {
         observeContent();
         observeModals();
 
-        return geometry();
+        return geometry(deferCommit);
       }
       clear();
       const track = document.createElement('div');
@@ -470,11 +486,11 @@
         observeModals();
       }
 
-      return geometry();
+      return geometry(deferCommit);
     } catch {
       clear();
 
-      return false;
+      return deferCommit ? null : false;
     }
   }
 

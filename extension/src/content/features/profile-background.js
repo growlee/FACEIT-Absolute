@@ -6626,19 +6626,45 @@
     const glass = active && settings?.[MATERIAL_MODE_STORAGE_KEY] === 'glass';
 
     try {
+      const scrollbarState = {
+        /** @type {((pendingDefs?: unknown) => void) | null} */
+        commit: null,
+        ran: false,
+      };
+      const scrollbarOptions = {
+        layer,
+        enabled: glass && profile,
+        hasBackground,
+      };
+
       faceitAbsoluteNamespace.profileLiveRim?.update({
         layer,
         enabled: glass,
         hasBackground,
+        beforeWrite: () => {
+          scrollbarState.ran = true;
+          const result = faceitAbsoluteNamespace.profileGlassScrollbar?.update({
+            ...scrollbarOptions,
+            deferCommit: true,
+          });
+
+          scrollbarState.commit = typeof result === 'function' ? result : null;
+        },
+        afterWrite: (pendingDefs) => {
+          if (scrollbarState.commit) {
+            scrollbarState.commit(pendingDefs);
+            scrollbarState.commit = null;
+          }
+        },
       });
+      if (scrollbarState.commit) {
+        scrollbarState.commit();
+      } else if (!scrollbarState.ran) {
+        faceitAbsoluteNamespace.profileGlassScrollbar?.update(scrollbarOptions);
+      }
       diagnosticLiveRim = glass
         ? document.querySelector("[data-fes-profile-live-rim='true']:not([hidden])")
         : null;
-      faceitAbsoluteNamespace.profileGlassScrollbar?.update({
-        layer,
-        enabled: glass && profile,
-        hasBackground,
-      });
     } catch {
       // A failed decorative enhancement must leave ordinary frames/scrolling.
       diagnosticLiveRim = null;

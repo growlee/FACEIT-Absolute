@@ -1,13 +1,20 @@
-/* Material discovery follows the same cascade as opacity paint. Reset on each
-   element so transparent children never inherit their parent's category. */
-:where(html.fes-profile-background-enabled, html.fes-matchmaking-background-enabled) * {
-  --fes-profile-material-surface: none;
+/* Material discovery follows the same cascade as opacity paint. Register as
+   non-inheriting so transparent children never inherit their parent's category
+   without matching every element with a universal rule. */
+@property --fes-profile-material-surface {
+  syntax: '*';
+  inherits: false;
+  initial-value: none;
 }
 
-/* Use the active profile theme for viewport and nested native scrollbars. */
+/* Use the active profile theme for viewport and nested native scrollbars.
+   scrollbar-color inherits; restore it directly under the transparent glass
+   scroll owner and on elements with inline scrollbar-color instead of *. */
 @media (forced-colors: none) {
   html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled),
-  html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled) * {
+  html.fes-profile-background-enabled [data-fes-profile-glass-scroll-owner] > *,
+  html:is(.fes-profile-background-enabled, .fes-matchmaking-background-enabled)
+    [style*='scrollbar-color' i] {
     scrollbar-color: rgb(var(--fes-profile-background-outline-rgb, 255, 255, 255)) transparent !important;
   }
 }
@@ -3194,29 +3201,31 @@ html:is(
 
 /* Native SPA views retain the old page in canvas-body. Reveal the existing
    shared backdrop while hiding that page atomically, including its controls.
-   Keep layout, portal focus guards, native inert state and sidebars intact. */
+   Keep layout, portal focus guards, native inert state and sidebars intact.
+   Base UI mounts portals after #canvas-body inside #canvas-wrapper, so the
+   following-sibling :has(~ ...) guard lets Chromium reject non-portal pages early. */
 html:is(
     .fes-profile-background-enabled.fes-profile-background-has-image,
     .fes-matchmaking-background-enabled
   )
-  #canvas-wrapper:has(
-    > [data-base-ui-portal]
+  #canvas-wrapper:has(> [data-base-ui-portal])
+  > #canvas-body:has(
+    ~ [data-base-ui-portal]
       > [data-faceit-part~='view-overlay']
       ~ [role='dialog'][data-open][data-dialog-type='LEAF']
       > [data-faceit-part~='view-content']
-  )
-  > #canvas-body,
+  ),
 html:is(
     .fes-profile-background-enabled.fes-profile-background-has-image,
     .fes-matchmaking-background-enabled
   )
-  #canvas-wrapper:has(
-    > [data-base-ui-portal]
+  #canvas-wrapper:has(> [data-base-ui-portal])
+  > #canvas-body:has(
+    ~ [data-base-ui-portal]
       > [data-faceit-part~='view-overlay']
       ~ [role='dialog'][data-open][data-dialog-type='LEAF']
       > [data-faceit-part~='view-content']
   )
-  > #canvas-body
   * {
   visibility: hidden !important;
   pointer-events: none !important;
@@ -5169,29 +5178,12 @@ html.fes-profile-text-color-enabled [data-fes-text-tone] :not([data-fes-text-ton
    owner's (scoped) glow stays in their profile layer. A tight core under the wide halo
    keeps thin and grey labels visibly lit, not only large figures. In-match power saving
    drops the page-wide glow (the match room, chat and scoreboard repaint constantly).
-   The clan tag beside a nickname, with its text span, keeps its own dark legibility outline (:where adds no
-   specificity, so the gradient and tone rules below still outrank these). */
-html.fes-profile-text-glow:not(.fes-profile-text-glow-scoped, .fes-match-power-saving)
-  body
-  :not(
-    input,
-    textarea,
-    select,
-    :where(
-      .fes-clan-tag[data-fes-clan-placement='nickname'],
-      .fes-clan-tag[data-fes-clan-placement='nickname'] *
-    )
-  ),
+   The clan tag beside a nickname, with its text span, keeps its own dark legibility outline
+   in a separate override below (using :where(.fes-clan-tag) keeps its specificity below the
+   gradient-text suppression rule while outranking both glow rules). */
+html.fes-profile-text-glow:not(.fes-profile-text-glow-scoped, .fes-match-power-saving) body *,
 html.fes-profile-text-glow.fes-profile-text-glow-scoped
-  :is([data-fes-profile-background-layer='true'], [data-fes-profile-background-layer='true'] *):not(
-    input,
-    textarea,
-    select,
-    :where(
-      .fes-clan-tag[data-fes-clan-placement='nickname'],
-      .fes-clan-tag[data-fes-clan-placement='nickname'] *
-    )
-  ) {
+  :is([data-fes-profile-background-layer='true'], [data-fes-profile-background-layer='true'] *) {
   --fes-profile-text-glow-color: currentcolor;
   --fes-profile-text-glow-paint: color-mix(
     in srgb,
@@ -5201,6 +5193,32 @@ html.fes-profile-text-glow.fes-profile-text-glow-scoped
   text-shadow:
     0 0 calc(var(--fes-profile-text-glow-blur, 0px) * 0.3) var(--fes-profile-text-glow-paint),
     0 0 var(--fes-profile-text-glow-blur, 0px) var(--fes-profile-text-glow-paint) !important;
+}
+
+html.fes-profile-text-glow:not(.fes-profile-text-glow-scoped, .fes-match-power-saving)
+  body
+  :is(input, textarea, select),
+html.fes-profile-text-glow.fes-profile-text-glow-scoped
+  [data-fes-profile-background-layer='true']
+  :is(input, textarea, select) {
+  text-shadow: none !important;
+}
+
+html.fes-profile-text-glow:not(.fes-profile-text-glow-scoped, .fes-match-power-saving)
+  body
+  :where(.fes-clan-tag)[data-fes-clan-placement='nickname'],
+html.fes-profile-text-glow:not(.fes-profile-text-glow-scoped, .fes-match-power-saving)
+  body
+  :where(.fes-clan-tag)[data-fes-clan-placement='nickname']
+  *,
+html.fes-profile-text-glow.fes-profile-text-glow-scoped
+  [data-fes-profile-background-layer='true']
+  :where(.fes-clan-tag)[data-fes-clan-placement='nickname'],
+html.fes-profile-text-glow.fes-profile-text-glow-scoped
+  [data-fes-profile-background-layer='true']
+  :where(.fes-clan-tag)[data-fes-clan-placement='nickname']
+  * {
+  text-shadow: 0 1px 1px var(--fes-clan-outline, #000) !important;
 }
 
 html.fes-profile-text-glow.fes-profile-text-color-enabled:not(.fes-profile-text-color-scoped)
@@ -5256,10 +5274,11 @@ html.fes-profile-text-glow [data-fes-text-glow-room~='h'] {
    inherits, so the mark needs its own value, not an exclusion). */
 html.fes-profile-text-glow
   body
-  :is(
-    [data-fes-text-tone='clip'][data-fes-text-tone='clip'][data-fes-text-tone='clip'],
-    [data-fes-text-tone='clip'][data-fes-text-tone='clip'][data-fes-text-tone='clip'] *
-  ) {
+  [data-fes-text-tone='clip'][data-fes-text-tone='clip'][data-fes-text-tone='clip'],
+html.fes-profile-text-glow
+  body
+  [data-fes-text-tone='clip'][data-fes-text-tone='clip'][data-fes-text-tone='clip']
+  * {
   text-shadow: none !important;
 }
 
@@ -5797,7 +5816,17 @@ html.fes-navigation-accents-enabled
   )
   > *
   > aside
-  :is([class*='_balance'] svg, [class*='_verifiedBadge'], [class*='_verifiedBadge'] *) {
+  [class*='_balance']
+  svg,
+html.fes-navigation-accents-enabled
+  body
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_verifiedBadge'] {
   --svg-use-color-primary: var(--fes-game-badge-fill);
   color: var(--fes-game-badge-fill) !important;
 }
@@ -5825,7 +5854,16 @@ html.fes-navigation-accents-enabled
   > *
   > aside
   [class*='_upgradeAction']
-  :is([class*='_upgradeLabel'], [class*='_upgradeBadge'], [class*='_upgradeBadge'] *) {
+  [class*='_upgradeLabel'],
+html.fes-navigation-accents-enabled
+  :is(
+    [class*='styles__Shell-sc-'],
+    :is([data-navigation-2026-root], [data-navigation-shell-root]) > [class*='_shell']
+  )
+  > *
+  > aside
+  [class*='_upgradeAction']
+  [class*='_upgradeBadge'] {
   --svg-use-color-primary: #8f8f8f;
   color: #8f8f8f !important;
 }

@@ -68,7 +68,7 @@
     context.putImageData(image, 0, 0);
   }
 
-  function makeFilter(document, shape) {
+  function makeFilter(document, shape, deferAppend) {
     const canvas = document.createElement('canvas');
 
     canvas.width = shape.columns;
@@ -128,7 +128,8 @@
       filter.append(image, transfer, displacement);
       svg.append(filter);
       // A root sibling of the painted body/profile avoids their backdrop roots.
-      document.documentElement.append(svg);
+      if (Array.isArray(deferAppend)) deferAppend.push(svg);
+      else document.documentElement.append(svg);
 
       return { svg, displacement, value: `url("#${id}")` };
     } finally {
@@ -186,7 +187,7 @@
       state.key = key;
       if (key) {
         try {
-          state.filter = makeFilter(rim.ownerDocument, shape);
+          state.filter = makeFilter(rim.ownerDocument, shape, options.deferAppend);
         } catch {
           // Canvas/SVG resource failure degrades to the existing blur material.
         }

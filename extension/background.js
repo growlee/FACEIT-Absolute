@@ -663,6 +663,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'fesExtensionDiagnosticRecord') {
     if (!isDiagnosticSender(sender)) return false;
+    if (
+      isDiagnosticPopupSender(sender) &&
+      message.payload?.category === 'session' &&
+      message.payload?.status === 'popup-open'
+    )
+      scheduleReferralPopupSnapshotRefresh();
     recordExtensionDiagnostic(message.payload, sender)
       .then((ok) => sendResponse({ ok }))
       .catch(() => sendResponse({ ok: false }));
@@ -2490,12 +2496,33 @@ extensionApi.storage.onChanged.addListener((changes, area) => {
     .catch(() => {});
 });
 
-async function ensureReferralRegistration(state) {
+async function ensureReferralRegistration(state, options = {}) {
   const consent = await hasTechnicalDataConsent();
   const version = readReportedExtensionVersion();
   const previous = referralRegistration;
+  const now = Date.now();
+  const installedAt = Date.parse(state.installed_at);
+  const young =
+    Number.isFinite(installedAt) &&
+    now - installedAt >= 0 &&
+    now - installedAt < FES_REFERRAL_EARLY_SNAPSHOT_WINDOW_MS;
+  // The snapshot sent at install finds the diagnostic buffer empty. When the
+  // first FACEIT event lands inside the 60-second cache and the next one is
+  // an hour away (the content heartbeat waits out its interval), removals
+  // still carry logs: []. A young installation that was registered with an
+  // empty buffer therefore re-registers on the first real event, at most
+  // once a minute (2026-12-22 uninstall snapshot delivery plan, step 1).
+  const refresh =
+    options.forceSnapshot === true &&
+    young &&
+    previous?.instanceId === state.instance_id &&
+    (previous?.snapshotRows ?? 0) === 0 &&
+    (previous?.forced !== true ||
+      (previous?.completedAt !== 0 &&
+        now - previous.completedAt >= FES_REFERRAL_ACTIVITY_INTERVAL_MS));
 
   if (
+    !refresh &&
     previous?.instanceId === state.instance_id &&
     previous.version === version &&
     Date.now() < previous.expiresAt &&
@@ -2503,28 +2530,45 @@ async function ensureReferralRegistration(state) {
   )
     return previous.promise;
 
+  // The server keeps the snapshot that commits last, so a forced refresh
+  // serializes behind the registration it replaces: an older in-flight
+  // install must never overwrite the newer snapshot.
+  const start =
+    refresh && previous
+      ? previous.promise.then(
+          () => {},
+          () => {}
+        )
+      : Promise.resolve();
   const registration = {
     instanceId: state.instance_id,
     version,
     withTechnicalData: null,
+    snapshotRows: null,
+    forced: refresh,
+    completedAt: 0,
     expiresAt: Infinity,
-    promise: sendReferralRequest('install', state).then(
-      async (withTechnicalData) => {
-        await configureReferralUninstall(state).catch(() => {});
-        registration.withTechnicalData = withTechnicalData;
-        const age = Date.now() - Date.parse(state.installed_at);
+    promise: start
+      .then(() => sendReferralRequest('install', state, {}, registration))
+      .then(
+        async (withTechnicalData) => {
+          registration.completedAt = Date.now();
+          await configureReferralUninstall(state).catch(() => {});
+          registration.withTechnicalData = withTechnicalData;
+          const age = Date.now() - Date.parse(state.installed_at);
 
-        registration.expiresAt =
-          Date.now() +
-          (age >= 0 && age < FES_REFERRAL_EARLY_SNAPSHOT_WINDOW_MS
-            ? FES_REFERRAL_ACTIVITY_INTERVAL_MS
-            : FES_REFERRAL_REGISTRATION_INTERVAL_MS);
-      },
-      (error) => {
-        registration.expiresAt = Date.now() + FES_REFERRAL_ACTIVITY_INTERVAL_MS;
-        throw error;
-      }
-    ),
+          registration.expiresAt =
+            Date.now() +
+            (age >= 0 && age < FES_REFERRAL_EARLY_SNAPSHOT_WINDOW_MS
+              ? FES_REFERRAL_ACTIVITY_INTERVAL_MS
+              : FES_REFERRAL_REGISTRATION_INTERVAL_MS);
+        },
+        (error) => {
+          registration.completedAt = Date.now();
+          registration.expiresAt = Date.now() + FES_REFERRAL_ACTIVITY_INTERVAL_MS;
+          throw error;
+        }
+      ),
   };
 
   referralRegistration = registration;
@@ -2532,10 +2576,40 @@ async function ensureReferralRegistration(state) {
   return registration.promise;
 }
 
-async function sendReferralRequest(operation, state, extra = {}) {
+const FES_REFERRAL_POPUP_SNAPSHOT_DELAY_MS = 1500;
+let referralPopupSnapshotTimer = null;
+
+// Opening the popup on a young installation must refresh the removal
+// snapshot too: popup-open and settings-snapshot arrive as separate writes,
+// so the send waits for both rows to land. Firefox AMO has no uninstall
+// survey and must never raise a consent-free request from opening the popup,
+// so the whole trigger stops there and without technical consent.
+function scheduleReferralPopupSnapshotRefresh() {
+  if (String(FES_PACKAGE_CHANNEL) === 'firefox_amo') return;
+  clearTimeout(referralPopupSnapshotTimer);
+  referralPopupSnapshotTimer = setTimeout(() => {
+    referralPopupSnapshotTimer = null;
+    void refreshReferralPopupSnapshot().catch(() => {});
+  }, FES_REFERRAL_POPUP_SNAPSHOT_DELAY_MS);
+}
+
+async function refreshReferralPopupSnapshot() {
+  if (String(FES_PACKAGE_CHANNEL) === 'firefox_amo' || !(await hasTechnicalDataConsent())) return;
+  const enabled = await extensionApi.storage.local.get('extensionEnabled');
+
+  if (enabled.extensionEnabled === false) return;
+  const state = await readReferralInstall();
+
+  if (!state) return;
+  if (Date.now() - Date.parse(state.installed_at) >= FES_REFERRAL_EARLY_SNAPSHOT_WINDOW_MS) return;
+  await ensureReferralRegistration(state, { forceSnapshot: true });
+}
+
+async function sendReferralRequest(operation, state, extra = {}, sink = null) {
   // Save a small pre-removal snapshot: extension storage is gone after uninstall.
   // Never upload free-form messages/details, cookies, URLs or account/session IDs.
   let metadata = {};
+  let snapshotRows = 0;
 
   if (operation === 'install') {
     // Diagnostic logs are technical data: Firefox AMO sends them only with consent.
@@ -2543,6 +2617,7 @@ async function sendReferralRequest(operation, state, extra = {}) {
       ? await readDiagnosticSnapshot(true)
       : { rows: [], coverage: {} };
 
+    snapshotRows = snapshot.rows.length;
     metadata = {
       // Missing legacy provenance stays unknown, even in a newly marked package.
       installation_channel: state.installation_channel || 'unknown',
@@ -2563,6 +2638,10 @@ async function sendReferralRequest(operation, state, extra = {}) {
     if (operation === 'activity' || operation === 'lifecycle') return false;
     metadata = {};
   }
+  // The registration cache needs to know whether this install actually
+  // carried a diagnostic snapshot, so the first real event can force a
+  // refresh when it did not.
+  if (sink && operation === 'install') sink.snapshotRows = withTechnicalData ? snapshotRows : 0;
   const response = await fetch(`${FES_ALLOWED_BACKEND}/extension/referrals/${operation}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -2910,7 +2989,7 @@ async function reportReferralActivity(clientId, authSession, operation = 'activi
     authSession,
     utcDay,
     startedAt: now,
-    promise: ensureReferralRegistration(state)
+    promise: ensureReferralRegistration(state, { forceSnapshot: true })
       .then(() => sendReferralRequest('activity', state, { auth_session: authSession }))
       .then(async (sent) => {
         await observeReferralLifecycleActivity().catch(() => {});
